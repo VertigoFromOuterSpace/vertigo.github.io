@@ -129,7 +129,7 @@
   }
 
   function scrollToBottom() {
-    window.scrollTo(0, document.documentElement.scrollHeight);
+    // Only scroll the terminal output box — never jump the static page.
     outputEl.scrollTop = outputEl.scrollHeight;
   }
 
@@ -139,6 +139,9 @@
     if (text === '') return;
     const div = document.createElement('div');
     div.className = 'output-line' + (className ? ' ' + className : '');
+    if (className && className.split(/\s+/).includes('banner')) {
+      div.setAttribute('aria-hidden', 'true');
+    }
     div.innerHTML = ansiToHtml(text);
     outputEl.appendChild(div);
     scrollToBottom();
@@ -155,7 +158,7 @@
   // Virtual filesystem + shell setup
   // -------------------------------------------------------------------------
 
-  const vfs = new VFS(window.PORTFOLIO_FILES, FS_KEY, '/home/vertigo');
+  const vfs = new VFS(window.PORTFOLIO_FILES, FS_KEY, '/home/vertigo', window.PORTFOLIO_FILE_MTIMES);
 
   // Every command exists as a file in /bin containing its manual page.
   const commandList = VTerm.commands;
@@ -185,9 +188,9 @@
       `MemFree:        ${String(Math.floor(memMb * 1024 * 0.55)).padStart(8)} kB`,
       `MemAvailable:   ${String(Math.floor(memMb * 1024 * 0.7)).padStart(8)} kB`
     ].join('\n') + '\n';
-    vfs.setBaseFile('/proc/version', `VertigoOS version 6.12.0-vsh (vertigo@vfos) #1 SMP PREEMPT_DYNAMIC ${new Date().toUTCString()}\n`);
-    vfs.setBaseFile('/proc/cpuinfo', cpuLines.join('\n') + '\n');
-    vfs.setBaseFile('/proc/meminfo', meminfo);
+    vfs.setBaseFile('/proc/version', `VertigoOS version 6.12.0-vsh (vertigo@vfos) #1 SMP PREEMPT_DYNAMIC ${new Date().toUTCString()}\n`, Date.now());
+    vfs.setBaseFile('/proc/cpuinfo', cpuLines.join('\n') + '\n', Date.now());
+    vfs.setBaseFile('/proc/meminfo', meminfo, Date.now());
   })();
 
   const api = {
@@ -208,7 +211,8 @@
     defaultAliases: {
       ll: 'ls -l',
       la: 'ls -la',
-      cls: 'clear'
+      cls: 'clear',
+      cv: 'resume'
     }
   });
 
@@ -265,9 +269,9 @@
     appendOutput(banner, 'banner');
     appendOutput(
       `Welcome to vertigo.sh — an interactive terminal portfolio.\n` +
-      `\x1b[1m${u.name} (${u.alias})\x1b[0m · ${u.role} · ${u.tagline}\n\n` +
-      `Type \x1b[36mhelp\x1b[0m to list commands, \x1b[36mabout\x1b[0m to meet me, or \x1b[36mtree ~\x1b[0m to explore.\n` +
-      `Tab completes commands and paths · ↑/↓ walks history · files you create persist in your browser.`,
+      `\x1b[1m${u.name} (${u.alias})\x1b[0m · ${u.role}${u.company ? ' at ' + u.company : ''} · ${u.tagline}\n\n` +
+      `Start with \x1b[36mresume\x1b[0m, \x1b[36mabout\x1b[0m, \x1b[36mprojects\x1b[0m, \x1b[36mrelocation\x1b[0m or \x1b[36mshop\x1b[0m.\n` +
+      `\x1b[36mhelp\x1b[0m lists every command · \x1b[36mtree ~\x1b[0m explores files · Tab completes · ↑/↓ history · files persist in your browser.`,
       'welcome'
     );
   }
@@ -372,14 +376,64 @@
   });
 
   // -------------------------------------------------------------------------
+  // Static page hydration (links + São Paulo clock)
+  // -------------------------------------------------------------------------
+
+  function hydrateStaticPage() {
+    const u = PORTFOLIO.user;
+    const shop = PORTFOLIO.shop || {};
+    const links = {
+      linkedin: u.linkedin,
+      github: u.github,
+      site: u.site,
+      cv: u.cv,
+      resume: u.cv,
+      shop: shop.url,
+      gumroad: shop.url,
+      email: u.email ? 'mailto:' + u.email : ''
+    };
+    document.querySelectorAll('[data-link]').forEach((el) => {
+      const key = el.getAttribute('data-link');
+      const value = links[key];
+      if (value) el.setAttribute('href', value);
+    });
+
+    const timeEls = document.querySelectorAll('[data-sp-time]');
+    if (timeEls.length) {
+      const paintTime = () => {
+        let label = 'UTC−3';
+        try {
+          const time = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'America/Sao_Paulo',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).format(new Date());
+          label = time + ' (UTC−3)';
+        } catch (err) { /* keep fallback */ }
+        timeEls.forEach((el) => { el.textContent = label; });
+      };
+      paintTime();
+      setInterval(paintTime, 30000);
+    }
+  }
+
+  // -------------------------------------------------------------------------
   // Boot
   // -------------------------------------------------------------------------
 
+  hydrateStaticPage();
   printWelcome();
   renderChips();
   updatePrompt();
   inputEl.value = '';
-  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
-    inputEl.focus();
-  }
+  const finePointer = () => window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+  const focusTerminal = () => {
+    if (!finePointer()) return;
+    try { inputEl.focus({ preventScroll: true }); } catch (err) { inputEl.focus(); }
+  };
+  if (window.location && window.location.hash === '#terminal') focusTerminal();
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#terminal') focusTerminal();
+  });
 })();

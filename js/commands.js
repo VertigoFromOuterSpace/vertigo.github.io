@@ -962,6 +962,74 @@
     return printDoc(ctx, '~/timeline.md');
   }
 
+  function saoPauloClock() {
+    try {
+      return new Date().toLocaleTimeString('en-GB', {
+        timeZone: 'America/Sao_Paulo',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function cmdResume(args, ctx) {
+    const u = ctx.profile.user;
+    const first = (args[0] || '').toLowerCase();
+    if (first === '--pdf' || first === '-p' || first === 'pdf' || first === 'download') {
+      if (!u.cv) return fail('resume: no PDF URL configured in js/data.js');
+      if (ctx.open) ctx.open(u.cv);
+      return ok(`Opening CV PDF ...\n${u.cv}`);
+    }
+    if (args.length) return fail('resume: usage: resume [--pdf]');
+    const doc = printDoc(ctx, '~/resume.md');
+    if (doc.code) return doc;
+    return ok(doc.out);
+  }
+
+  function cmdRelocation(args, ctx) {
+    const doc = printDoc(ctx, '~/relocation.md');
+    if (doc.code) return doc;
+    const now = saoPauloClock();
+    return ok(doc.out + (now ? `\n\nCurrent time in São Paulo: ${bold(now)} (UTC−3)` : ''));
+  }
+
+  function cmdShop(args, ctx) {
+    const s = ctx.profile.shop || {};
+    if (args[0] && /^(buy|--buy)$/i.test(args[0])) return cmdBuy([], ctx);
+    const lines = [boldCyan(`${s.name || 'Shop'}${s.priceLabel ? ' — ' + s.priceLabel : ''}`), ''];
+    if (s.summary) lines.push(s.summary);
+    if (s.includes && s.includes.length) {
+      lines.push('');
+      lines.push(boldYellow('Includes'));
+      s.includes.forEach((item) => lines.push(gray('• ') + item));
+    }
+    if (s.url) {
+      lines.push('');
+      lines.push(`${bold('Buy')}: ${cyan(s.url)}`);
+      lines.push(gray('Open in browser: open shop  (or run: buy)'));
+    } else {
+      lines.push('');
+      lines.push(gray('Checkout link coming soon — email ' + ctx.profile.user.email));
+    }
+    if (s.note) {
+      lines.push('');
+      lines.push(gray('# ' + s.note));
+    }
+    return ok(lines.join('\n'));
+  }
+
+  function cmdBuy(args, ctx) {
+    const s = ctx.profile.shop || {};
+    if (!s.url) {
+      return fail(`buy: checkout link is not configured yet. Email ${ctx.profile.user.email} to get notified.`);
+    }
+    if (ctx.open) ctx.open(s.url);
+    return ok(`Opening ${s.name}${s.priceLabel ? ' (' + s.priceLabel + ')' : ''} on Gumroad ...\n${s.url}`);
+  }
+
   function cmdProjects(args, ctx) {
     const projects = ctx.profile.projects;
     if (!args.length) {
@@ -1040,7 +1108,8 @@
     lines.push('  Tab completes commands and paths · Up/Down history · Ctrl+L clear · Ctrl+C cancel');
     lines.push('  Pipes work: ' + cyan('cat projects/*.md | grep -i rust'));
     lines.push('  Manuals:    ' + cyan('man <command>') + ' (also stored in /bin/<command>)');
-    lines.push('  Start here: ' + cyan('about') + ' · ' + cyan('projects') + ' · ' + cyan('tree ~') + ' · ' + cyan('neofetch'));
+    lines.push('  Start here: ' + cyan('about') + ' · ' + cyan('resume') + ' · ' + cyan('projects') + ' · ' + cyan('relocation') + ' · ' + cyan('shop'));
+    lines.push('  For recruiters: ' + cyan('resume --pdf') + ' opens the CV PDF · ' + cyan('open linkedin'));
     return ok(lines.join('\n'));
   }
 
@@ -1255,7 +1324,7 @@
       `${user}    77  0.0  0.1 S    vfsd`,
       `${user}   108  0.0  0.0 S    portfolio`,
       `${user}   137  0.2  1.1 S    dark-souls-buddy --corner`,
-      `${user}   203  0.0  0.2 S    grimoir --library`,
+      `${user}   203  0.0  0.2 S    grimoire --library`,
       `${user}   256  1.4  3.2 R    rustc side-project.rs`,
       `${user}   314  0.0  0.0 S    reading --background`,
       `${user}   404  0.0  0.0 S    idea --incubating`,
@@ -1331,7 +1400,11 @@
       gray('-------------------'),
       `${boldCyan('Name')}: ${u.name} (${u.alias})`,
       `${boldCyan('Role')}: ${u.role}`,
+      ...(u.company ? [`${boldCyan('Company')}: ${u.company}`] : []),
       `${boldCyan('Focus')}: ${u.tagline}`,
+      ...(u.location ? [`${boldCyan('Location')}: ${u.location} · ${u.relocationStatus || 'open to relocation'}`] : []),
+      ...(ctx.profile.education && ctx.profile.education.completed
+        ? [`${boldCyan('Education')}: Graduated ${ctx.profile.education.completed}`] : []),
       ...(interests.building ? [`${boldCyan('Building')}: ${interests.building}`] : []),
       ...(interests.playing ? [`${boldCyan('Playing')}: ${interests.playing}`] : []),
       ...(interests.reading ? [`${boldCyan('Reading')}: ${interests.reading}`] : []),
@@ -1347,6 +1420,7 @@
       `${boldCyan('Locale')}: ${locale}`,
       `${boldCyan('Writes')}: persisted in localStorage`,
       `${boldCyan('GitHub')}: ${u.github}`,
+      ...(u.linkedin ? [`${boldCyan('LinkedIn')}: ${u.linkedin.replace(/^https?:\/\/(www\.)?/, '')}`] : []),
       `${boldCyan('Site')}: ${u.site}`
     ];
     const width = Math.max.apply(null, left.map((l) => stripAnsi(l).length));
@@ -1467,7 +1541,9 @@
         `[sudo] password for ${u.username}: ********`,
         green('Access granted.'),
         `Let's talk: ${u.email}`,
-        u.github
+        ...(u.linkedin ? [`LinkedIn:   ${u.linkedin}`] : []),
+        `GitHub:     ${u.github}`,
+        ...(u.cv ? [`CV:         ${u.cv}`] : [])
       ].join('\n'));
     }
     return ok(withQuip(ctx, 'sudo', [
@@ -1482,16 +1558,28 @@
 
   function cmdOpen(args, ctx) {
     const u = ctx.profile.user;
+    const shop = ctx.profile.shop || {};
     const map = {
       github: u.github,
       site: u.site,
       email: 'mailto:' + u.email,
-      portfolio: u.site
+      portfolio: u.site,
+      linkedin: u.linkedin,
+      resume: u.cv,
+      cv: u.cv,
+      shop: shop.url,
+      gumroad: shop.url,
+      kit: shop.url,
+      buy: shop.url
     };
-    if (!args.length) return fail('open: usage: open <github|site|email|URL>');
-    let target = map[args[0].toLowerCase()] || args[0];
+    const known = Object.keys(map).join('|');
+    if (!args.length) return fail(`open: usage: open <${known}|URL>`);
+    const name = args[0].toLowerCase();
+    const isKnown = Object.prototype.hasOwnProperty.call(map, name);
+    const target = isKnown ? map[name] : args[0];
+    if (isKnown && !target) return fail(`open: '${name}' is not configured yet in js/data.js`);
     if (!/^(https?:\/\/|mailto:)/i.test(target)) {
-      return fail(`open: unsupported target '${args[0]}' (try github, site, email)`);
+      return fail(`open: unsupported target '${args[0]}' (try ${known})`);
     }
     if (ctx.open) ctx.open(target);
     return ok(`Opening ${target} ...`);
@@ -1499,19 +1587,25 @@
 
   function cmdCurl(args, ctx) {
     const u = ctx.profile.user;
+    const shop = ctx.profile.shop || {};
     const targets = {
       github: u.github,
       site: u.site,
       email: u.email,
-      profile: u.site
+      profile: u.site,
+      linkedin: u.linkedin,
+      resume: u.cv,
+      shop: shop.url,
+      gumroad: shop.url,
+      kit: shop.url
     };
     if (!args.length) return fail('curl: try to see a URL\ntry: curl github');
     let key = args[args.length - 1].toLowerCase();
-    if (key.startsWith('https://')) key = key.replace(/\/$/, '');
+    if (key.startsWith('https://') || key.startsWith('http://')) key = key.replace(/\/$/, '');
     let resolved = null;
     if (targets[key]) resolved = targets[key];
     else {
-      const values = Object.values(targets);
+      const values = Object.values(targets).filter(Boolean);
       if (values.includes(key)) resolved = key;
     }
     if (!resolved) return fail(`curl: (6) Could not resolve host: ${args[args.length - 1]}`, 6);
@@ -1521,11 +1615,15 @@
       '< content-type: text/plain; charset=utf-8',
       '',
       `name: ${u.name} (${u.alias})`,
-      `role: ${u.role}`,
+      `role: ${u.role}${u.company ? ' at ' + u.company : ''}`,
       `focus: ${u.tagline}`,
+      `location: ${u.location} (${u.relocationStatus || 'open to relocation'})`,
       `github: ${u.github}`,
+      ...(u.linkedin ? [`linkedin: ${u.linkedin}`] : []),
       `site: ${u.site}`,
-      `email: ${u.email}`
+      `email: ${u.email}`,
+      ...(u.cv ? [`resume: ${u.cv}`] : []),
+      ...(shop.url ? [`shop: ${shop.name} ${shop.priceLabel} — ${shop.url}`] : [])
     ];
     return ok(lines.join('\n'));
   }
@@ -1625,7 +1723,7 @@
       name: 'less', category: 'text', summary: 'View file contents (pager)',
       usage: 'less [FILE]...',
       description: 'A minimal pager: prints the file contents to the terminal.\nScroll with your mouse or terminal scrollbar.',
-      examples: ['less projects/grimoir.md'],
+      examples: ['less projects/grimoire.md'],
       run: cmdCat
     },
     {
@@ -1792,16 +1890,44 @@
     {
       name: 'contact', category: 'personal', summary: 'How to reach me',
       usage: 'contact',
-      description: 'Prints ~/contact.md with my GitHub, email and site.',
+      description: 'Prints ~/contact.md with my email, LinkedIn, GitHub, site,\nCV and shop links.',
       examples: ['contact'],
       run: cmdContact
     },
     {
       name: 'timeline', category: 'personal', summary: 'My journey so far',
       usage: 'timeline',
-      description: 'Prints ~/timeline.md — projects and focus by year.',
+      description: 'Prints ~/timeline.md — experience, milestones and projects by year.',
       examples: ['timeline'],
       run: cmdTimeline
+    },
+    {
+      name: 'resume', category: 'personal', summary: 'Print my CV or open the PDF',
+      usage: 'resume [--pdf]',
+      description: 'Prints ~/resume.md — a concise CV. With --pdf, opens the\nformatted PDF CV in a new tab.',
+      examples: ['resume', 'resume --pdf'],
+      run: cmdResume
+    },
+    {
+      name: 'relocation', category: 'personal', summary: 'Europe relocation, languages and timezone',
+      usage: 'relocation',
+      description: 'Prints ~/relocation.md — relocation status, sponsorship,\nlanguages and current São Paulo time.',
+      examples: ['relocation'],
+      run: cmdRelocation
+    },
+    {
+      name: 'shop', category: 'personal', summary: 'Security Starter Kit — info and price',
+      usage: 'shop [buy]',
+      description: 'Shows the Security Starter Kit ($49), what it includes and\nhow to buy it on Gumroad. Use shop buy or buy to open checkout.',
+      examples: ['shop', 'shop buy'],
+      run: cmdShop
+    },
+    {
+      name: 'buy', category: 'personal', summary: 'Open the shop checkout',
+      usage: 'buy',
+      description: 'Opens the Security Starter Kit checkout page in a new tab.',
+      examples: ['buy'],
+      run: cmdBuy
     },
     {
       name: 'help', category: 'system', summary: 'List available commands',
@@ -1980,16 +2106,16 @@
     },
     {
       name: 'open', category: 'fun', summary: 'Open a link from my profile',
-      usage: 'open <github|site|email|URL>',
-      description: 'Open a link in a new browser tab: my GitHub, site, email or\nany http(s) URL.',
-      examples: ['open github', 'open email', 'open https://github.com/VertigoFromOuterSpace'],
+      usage: 'open <github|linkedin|email|resume|cv|site|shop|gumroad|URL>',
+      description: 'Open a link in a new browser tab: GitHub, LinkedIn, email,\nCV PDF, site, shop/gumroad or any http(s) URL.',
+      examples: ['open github', 'open linkedin', 'open resume', 'open shop', 'open email'],
       run: cmdOpen
     },
     {
       name: 'curl', category: 'fun', summary: 'Simulated HTTP request to my profile',
-      usage: 'curl <github|site|email>',
+      usage: 'curl <github|site|email|linkedin|resume|shop>',
       description: 'Simulates fetching my profile endpoints (no real network\nrequests — it prints my details).',
-      examples: ['curl github', 'curl site'],
+      examples: ['curl github', 'curl linkedin', 'curl shop'],
       run: cmdCurl
     },
     {

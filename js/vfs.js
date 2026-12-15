@@ -42,10 +42,12 @@
   }
 
   class VFS {
-    constructor(files, storageKey, home) {
+    constructor(files, storageKey, home, fileTimes) {
       this.storageKey = storageKey || 'vsh_fs_v1';
       this.home = home || '/home/vertigo';
-      this.base = { type: 'dir', mtime: Date.now(), children: new Map() };
+      this.baseMtime = Date.UTC(2026, 11, 15, 12, 0, 0);
+      this.fileTimes = fileTimes || (typeof window !== 'undefined' && window.PORTFOLIO_FILE_MTIMES) || {};
+      this.base = { type: 'dir', mtime: this.baseMtime, children: new Map() };
       this.overlay = {};
       this._buildBase(files || {});
       this.load();
@@ -55,21 +57,24 @@
       Object.keys(files).forEach((path) => this.setBaseFile(path, files[path]));
     }
 
-    setBaseFile(path, content) {
+    setBaseFile(path, content, mtimeOverride) {
       const abs = normalizePath(path);
       const parts = abs.split('/').filter(Boolean);
       let dir = this.base;
       for (let i = 0; i < parts.length - 1; i++) {
         const name = parts[i];
         if (!dir.children.has(name)) {
-          dir.children.set(name, { type: 'dir', mtime: Date.now(), children: new Map() });
+          dir.children.set(name, { type: 'dir', mtime: this.baseMtime, children: new Map() });
         }
         dir = dir.children.get(name);
       }
+      const fileTime = typeof mtimeOverride === 'number'
+        ? mtimeOverride
+        : (this.fileTimes[abs] !== undefined ? this.fileTimes[abs] : this.baseMtime);
       dir.children.set(parts[parts.length - 1], {
         type: 'file',
         content: String(content),
-        mtime: Date.now()
+        mtime: fileTime
       });
     }
 
