@@ -2,7 +2,7 @@
 
 An interactive, Linux-style terminal portfolio for **Henrique Carvalho (Vertigo)** — a cybersecurity student focused on penetration testing and web / AI application security.
 
-Instead of a static page, visitors get a small virtual operating system in the browser: a persistent virtual filesystem, pipes, redirections, globbing, variables, aliases, history, tab completion, and 60+ commands to explore who I am, what I build, and what I'm learning.
+Instead of a static page, visitors get a small virtual operating system in the browser: a persistent virtual filesystem, pipes, redirections, globbing, variables, aliases, history, tab completion, and 67 commands to explore who I am, what I build, and what I'm learning. Hardware and system commands carry small personal notes that make the terminal feel lived-in rather than generic.
 
 > **Live site:** https://vertigofromouterspace.github.io/vertigo.github.io/
 
@@ -67,7 +67,7 @@ history
 | **files** | `ls`, `cd`, `pwd`, `tree`, `find`, `cat`, `echo`, `touch`, `mkdir`, `rmdir`, `rm`, `cp`, `mv`, `stat`, `file`, `du` |
 | **text** | `tac`, `head`, `tail`, `less`, `more`, `wc`, `grep`, `sort`, `uniq`, `cut`, `tr`, `rev`, `nl` |
 | **personal** | `about`, `skills`, `projects`, `notes`, `contact`, `timeline` |
-| **system** | `help`, `man`, `which`, `alias`, `unalias`, `history`, `clear`, `reset`, `whoami`, `id`, `hostname`, `uname`, `date`, `uptime`, `cal`, `env`, `printenv`, `export`, `ps`, `df`, `free`, `exit` |
+| **system** | `help`, `man`, `which`, `alias`, `unalias`, `history`, `clear`, `reset`, `whoami`, `id`, `hostname`, `uname`, `date`, `uptime`, `cal`, `env`, `printenv`, `export`, `ps`, `df`, `free`, `lscpu`, `lsblk`, `sensors`, `exit` |
 | **fun** | `neofetch`, `open`, `curl`, `fortune`, `cowsay`, `sudo`, `ping` |
 
 Try `sudo hire-me` and `curl github`.
@@ -161,6 +161,8 @@ Edit `js/data.js`:
 - **ASCII banner** → `window.PORTFOLIO.banner`
 - **Suggestion chips** → `window.PORTFOLIO.suggestions`
 - **Fortunes** → `window.PORTFOLIO.fortunes`
+- **Interests shown in `neofetch`** → `window.PORTFOLIO.interests`
+- **Personal notes in system commands** (`free`, `df`, `ps`, `uptime`, `lscpu`, `lsblk`, `sensors`, `ping`, `sudo`, `neofetch`) → `window.PORTFOLIO.quips`
 - **Projects** → `window.PORTFOLIO.projects` (each entry automatically generates `projects/<slug>.md` and appears in `projects` / `tree`)
 - **Virtual files** → the `files` object near the bottom (README, about, skills, contact, timeline, dotfiles, notes, `/etc` files)
 

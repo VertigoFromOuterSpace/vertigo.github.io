@@ -96,6 +96,15 @@
     }).join('\n');
   }
 
+  // Appends a short personal note configured in PORTFOLIO.quips.<key>.
+  // Skipped when output is piped/redirected so classic Unix parsing stays clean.
+  function withQuip(ctx, key, text) {
+    const notes = ctx.profile && ctx.profile.quips;
+    const note = notes && notes[key];
+    if (!note || !ctx.color) return text;
+    return text + '\n\n' + gray('# ' + note);
+  }
+
   function readStdinOrFiles(args, ctx, cmdName) {
     const files = args.filter((a) => !/^-[A-Za-z]+$/.test(a));
     const items = [];
@@ -1150,7 +1159,7 @@
 
   function cmdId(args, ctx) {
     const u = ctx.env.USER;
-    return ok(`uid=1000(${u}) gid=1000(${u}) groups=1000(${u})`);
+    return ok(`uid=1000(${u}) gid=1000(${u}) groups=1000(${u}),1001(rustaceans),1002(terminal-dwellers),1003(dark-souls-enjoyers),1004(curiosity)`);
   }
 
   function cmdHostname(args, ctx) {
@@ -1185,7 +1194,7 @@
     const mins = Math.floor(seconds / 60);
     const up = mins < 1 ? `${seconds} sec` : mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
     const time = new Date().toLocaleTimeString('en-US', { hour12: false });
-    return ok(` ${time} up ${up},  1 user,  load average: 0.00, 0.01, 0.05`);
+    return ok(withQuip(ctx, 'uptime', ` ${time} up ${up},  1 user,  load average: 0.00, 0.01, 0.05`));
   }
 
   function cmdCal(args, ctx) {
@@ -1238,13 +1247,20 @@
   }
 
   function cmdPs(args, ctx) {
-    return ok([
+    const user = (ctx.env.USER || 'vertigo').padEnd(8);
+    return ok(withQuip(ctx, 'ps', [
       'USER       PID %CPU %MEM STAT COMMAND',
-      `${(ctx.env.USER || 'vertigo').padEnd(8)}     1  0.0  0.1 S    /bin/vsh`,
-      `${(ctx.env.USER || 'vertigo').padEnd(8)}    42  0.1  0.3 R    browser`,
-      `${(ctx.env.USER || 'vertigo').padEnd(8)}    77  0.0  0.1 S    vfsd`,
-      `${(ctx.env.USER || 'vertigo').padEnd(8)}   108  0.0  0.0 S    portfolio`
-    ].join('\n'));
+      `${user}     1  0.0  0.1 S    /bin/vsh`,
+      `${user}    42  0.1  0.3 R    browser --too-many-tabs`,
+      `${user}    77  0.0  0.1 S    vfsd`,
+      `${user}   108  0.0  0.0 S    portfolio`,
+      `${user}   137  0.2  1.1 S    dark-souls-buddy --corner`,
+      `${user}   203  0.0  0.2 S    grimoir --library`,
+      `${user}   256  1.4  3.2 R    rustc side-project.rs`,
+      `${user}   314  0.0  0.0 S    reading --background`,
+      `${user}   404  0.0  0.0 S    idea --incubating`,
+      `${user}   777 99.9  0.0 R    curiosity`
+    ].join('\n')));
   }
 
   function cmdDf(args, ctx) {
@@ -1260,26 +1276,34 @@
     const total = 1024 * 1024 * 512;
     const avail = Math.max(0, total - used);
     const fmt = human ? humanSize : (n) => String(Math.ceil(n / 1024));
-    return ok([
-      'Filesystem       Size  Used Avail Use% Mounted on',
-      `${'/dev/portfolio'.padEnd(16)} ${fmt(total).padStart(5)} ${fmt(used).padStart(5)} ${fmt(avail).padStart(5)}   ${Math.ceil((used / total) * 100)}% /`
-    ].join('\n'));
+    const row = (fs, size, usedBytes, availBytes, mount) => {
+      const pct = size > 0 ? Math.ceil((usedBytes / size) * 100) : 0;
+      return `${fs.padEnd(18)} ${fmt(size).padStart(5)} ${fmt(usedBytes).padStart(5)} ${fmt(availBytes).padStart(5)} ${String(pct).padStart(3)}% ${mount}`;
+    };
+    const GB = 1024 * 1024 * 1024;
+    return ok(withQuip(ctx, 'df', [
+      'Filesystem          Size  Used Avail Use% Mounted on',
+      row('/dev/portfolio', total, used, avail, '/'),
+      row('/dev/books', 128 * GB, 97 * GB, 31 * GB, '/mnt/books'),
+      row('/dev/side-projects', 64 * GB, 60 * GB, 4 * GB, '/mnt/side-projects')
+    ].join('\n')));
   }
 
   function cmdFree(args, ctx) {
     if (typeof navigator !== 'undefined' && navigator.deviceMemory) {
       const total = navigator.deviceMemory * 1024 * 1024;
       const used = Math.floor(total * 0.42);
-      return ok([
+      return ok(withQuip(ctx, 'free', [
         '               total        used        free',
-        `Mem:     ${String(Math.floor(total / 1024)).padStart(8)}    ${String(Math.floor(used / 1024)).padStart(8)}    ${String(Math.floor((total - used) / 1024)).padStart(8)}`
-      ].join('\n'));
+        `Mem:     ${String(Math.floor(total / 1024)).padStart(8)}    ${String(Math.floor(used / 1024)).padStart(8)}    ${String(Math.floor((total - used) / 1024)).padStart(8)}`,
+        'Swap:              0           0           0'
+      ].join('\n')));
     }
-    return ok([
+    return ok(withQuip(ctx, 'free', [
       '               total        used        free',
       'Mem:       8169348     3412096     4757252',
       'Swap:      2097148           0     2097148'
-    ].join('\n'));
+    ].join('\n')));
   }
 
   // -------------------------------------------------------------------------
@@ -1299,6 +1323,7 @@
     const locale = nav.language || 'en-US';
     const kernel = (nav.userAgentData && nav.userAgentData.platform) || nav.platform || 'Web';
 
+    const interests = ctx.profile.interests || {};
     const left = ctx.profile.banner.split('\n').map((l) => fg('31', l));
     const right = [
       '',
@@ -1307,6 +1332,10 @@
       `${boldCyan('Name')}: ${u.name} (${u.alias})`,
       `${boldCyan('Role')}: ${u.role}`,
       `${boldCyan('Focus')}: ${u.tagline}`,
+      ...(interests.building ? [`${boldCyan('Building')}: ${interests.building}`] : []),
+      ...(interests.playing ? [`${boldCyan('Playing')}: ${interests.playing}`] : []),
+      ...(interests.reading ? [`${boldCyan('Reading')}: ${interests.reading}`] : []),
+      ...(interests.designing ? [`${boldCyan('Designing')}: ${interests.designing}`] : []),
       `${boldCyan('OS')}: ${u.osName} 1.0 (web terminal)`,
       `${boldCyan('Host')}: ${kernel} / browser`,
       `${boldCyan('Kernel')}: JavaScript shell`,
@@ -1330,7 +1359,63 @@
       const r = right[i] || '';
       rows.push((l + pad + '   ' + r).replace(/\s+$/, ''));
     }
-    return ok(rows.join('\n'));
+    return ok(withQuip(ctx, 'neofetch', rows.join('\n')));
+  }
+
+  function cmdLscpu(args, ctx) {
+    const nav = typeof navigator !== 'undefined' ? navigator : {};
+    const cores = Math.max(1, nav.hardwareConcurrency || 4);
+    const lines = [
+      'Architecture:            x86_64',
+      '  CPU op-mode(s):        32-bit, 64-bit',
+      '  Address sizes:         39 bits physical, 48 bits virtual',
+      '  Byte Order:            Little Endian',
+      `CPU(s):                  ${cores}`,
+      `  On-line CPU(s) list:   0-${cores - 1}`,
+      'Vendor ID:               Human',
+      "  Model name:            Vertigo's curiosity core",
+      `    Thread(s) per core:  1`,
+      `    Core(s) per socket:  ${cores}`,
+      '    Socket(s):           1',
+      'Virtualization:          Browser sandbox',
+      'Caches (sum of all):',
+      '  L1d:                   enough for a quick idea',
+      '  L2:                    enough for a side project',
+      '  L3:                    never quite enough for node_modules'
+    ];
+    return ok(withQuip(ctx, 'lscpu', lines.join('\n')));
+  }
+
+  function cmdLsblk(args, ctx) {
+    const lines = [
+      'NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS',
+      'nvme0n1     259:0    0 476.9G  0 disk',
+      '├─nvme0n1p1 259:1    0   512M  0 part /boot',
+      '└─nvme0n1p2 259:2    0 476.4G  0 part /',
+      'sda           8:0    1 119.2G  0 disk /mnt/books',
+      'sdb           8:16   1  59.6G  0 disk /mnt/side-projects',
+      'sr0          11:0    1  1024M  0 rom  /media/ideas'
+    ];
+    return ok(withQuip(ctx, 'lsblk', lines.join('\n')));
+  }
+
+  function cmdSensors(args, ctx) {
+    const lines = [
+      'coretemp-isa-0000',
+      'Adapter: Virtual device',
+      'Core 0:        +48.0°C  (high = +80.0°C, crit = +100.0°C)',
+      'Core 1:        +51.0°C  (high = +80.0°C, crit = +100.0°C)',
+      '',
+      'souls-isa-0000',
+      'Adapter: Boss arena',
+      'Patience:      +99.0°C  (max  = +100.0°C)',
+      'Curiosity:     +72.0°C  (high = +90.0°C)',
+      '',
+      'nvme-pci-0100',
+      'Adapter: PCI adapter',
+      'Composite:     +38.9°C  (low  = +20.0°C, high = +70.0°C)'
+    ];
+    return ok(withQuip(ctx, 'sensors', lines.join('\n')));
   }
 
   function cmdFortune(args, ctx) {
@@ -1385,10 +1470,10 @@
         u.github
       ].join('\n'));
     }
-    return ok([
+    return ok(withQuip(ctx, 'sudo', [
       `[sudo] password for ${u.username}: `,
       `Sorry, user ${u.username} is not in the sudoers file. This incident will be reported.`
-    ].join('\n'));
+    ].join('\n')));
   }
 
   function cmdExit(args, ctx) {
@@ -1461,7 +1546,7 @@
     lines.push('');
     lines.push(`--- ${host} ping statistics ---`);
     lines.push(`${count} packets transmitted, ${count} received, 0% packet loss`);
-    return ok(lines.join('\n'));
+    return ok(withQuip(ctx, 'ping', lines.join('\n')));
   }
 
   function cmdSleep(args, ctx) {
@@ -1861,9 +1946,30 @@
     {
       name: 'free', category: 'system', summary: 'Display memory usage',
       usage: 'free',
-      description: 'Display the amount of memory in the system.',
+      description: 'Display the amount of memory in the system, with a short\npersonal note.',
       examples: ['free'],
       run: cmdFree
+    },
+    {
+      name: 'lscpu', category: 'system', summary: 'Display CPU architecture information',
+      usage: 'lscpu',
+      description: 'Display information about the CPU architecture, with a\nlittle personality. Core count comes from the browser.',
+      examples: ['lscpu'],
+      run: cmdLscpu
+    },
+    {
+      name: 'lsblk', category: 'system', summary: 'List block devices',
+      usage: 'lsblk',
+      description: 'List information about available block devices and where\nthey are mounted. Mostly books and side projects.',
+      examples: ['lsblk'],
+      run: cmdLsblk
+    },
+    {
+      name: 'sensors', category: 'system', summary: 'Show hardware temperatures',
+      usage: 'sensors',
+      description: 'Display simulated temperature readings for CPU, disk and\npatience during a boss fight.',
+      examples: ['sensors'],
+      run: cmdSensors
     },
     {
       name: 'neofetch', category: 'fun', summary: 'Show system and profile info',

@@ -27,6 +27,28 @@ window.PORTFOLIO = {
 
   suggestions: ['about', 'projects', 'skills', 'tree ~', 'neofetch', 'contact', 'help'],
 
+  // Public, non-sensitive personal details used for personality in system commands.
+  interests: {
+    playing: 'Dark Souls, Elden Ring (perseverance & patience)',
+    reading: 'e-books, manuals, and whatever rabbit hole opens next',
+    building: 'Rust tools, security experiments, and this terminal',
+    designing: 'a game where magic is utility, not combat'
+  },
+
+  // Little personal notes printed by hardware/system commands.
+  quips: {
+    free: "Plenty of free memory here — and after work, I'll have more space. Mostly in my head, but still.",
+    df: 'Most of this disk is Rust build artifacts, e-books, and screenshots of things worth investigating.',
+    ps: 'Some background jobs never show up in ps: curiosity, side projects, and one more idea.',
+    uptime: "Load average in real life: curiosity, side projects, and whatever I'm trying to break ethically.",
+    lscpu: 'CPU: mostly used for compiling Rust and wondering how many tabs are too many.',
+    lsblk: 'Most of the disk is books, game saves, and Rust targets. Some things never change.',
+    sensors: 'Temperature check: warm while compiling Rust, warmer in a boss fight.',
+    neofetch: 'If it can be automated, rewritten in Rust, or tested for weaknesses, I am probably interested.',
+    ping: 'Latency is low; curiosity is high.',
+    sudo: 'Nice try. Root is reserved for sudo hire-me.'
+  },
+
   fortunes: [
     'The best way to learn security is to break things you own.',
     'There is no patch for human curiosity.',
@@ -35,7 +57,11 @@ window.PORTFOLIO = {
     'Try `cat projects/*.md | grep -i rust` to see this shell in action.',
     'Hidden files exist. Try `ls -la`.',
     'Type `sudo hire-me` and see what happens.',
-    'Dark Souls taught me perseverance; Linux taught me patience.'
+    'Dark Souls taught me perseverance; Linux taught me patience.',
+    'Patience is a stat you level up in Dark Souls — and in debugging.',
+    'A good spell solves a problem; it does not always need to win a fight.',
+    'After work, I will have more space. Until then: `free`.',
+    'Currently accepting: interesting problems, Rust, and good e-books.'
   ]
 };
 
@@ -235,10 +261,12 @@ web application security and AI application security.
 
 ## Beyond the keyboard
 
-I like building tools around the things I enjoy — Dark Souls, reading
-e-books, and poking at how LLMs can be manipulated. If it can be
-automated, rewritten in Rust, or tested for weaknesses, I'm probably
-interested.
+I like building tools around the things I enjoy — Dark Souls, Elden Ring,
+reading e-books, and poking at how LLMs can be manipulated. I keep
+sketching a game where magic is for utility rather than combat: long
+journeys, hidden discoveries, and spells that help instead of hurt.
+If it can be automated, rewritten in Rust, or tested for weaknesses,
+I'm probably interested.
 
 Try \`ls projects/\` or \`cat timeline.md\` next.
 `,
@@ -381,6 +409,7 @@ export PS1='${u.username}@${u.hostname}:\\w$ '
 - Exploring AI / LLM security and prompt injection
 - Writing more Rust (Grimoir, BTRP)
 - Rewriting DarkSoulsBuddy in Rust eventually
+- Sketching a game about utility magic and long journeys
 - Improving this terminal portfolio
 
 "Sooner or later, your work speaks for you."
