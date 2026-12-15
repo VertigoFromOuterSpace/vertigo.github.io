@@ -28,10 +28,8 @@ window.PORTFOLIO = {
     githubBio: 'Security Engineer | Incident Response, Infrastructure and AI Security | LLM Security | Open to relocation to Europe',
     email: 'justhenriquecarvalho@gmail.com',
     github: 'https://github.com/VertigoFromOuterSpace',
-    // TODO: add exact LinkedIn profile URL once supplied. Do not guess.
-    linkedin: '',
-    // TODO: add exported CV PDF URL once exported. Do not fabricate a PDF.
-    cv: '',
+    linkedin: 'https://www.linkedin.com/in/henrique-lopes-carvalho/',
+    cv: 'https://vertigofromouterspace.github.io/vertigo.github.io/assets/Henrique-Carvalho-CV.pdf',
     site: 'https://vertigofromouterspace.github.io/vertigo.github.io/',
     shell: '/bin/vsh',
     osName: 'VertigoOS'
@@ -313,8 +311,32 @@ window.PORTFOLIO.projects = [
   const education = window.PORTFOLIO.education;
   const proof = window.PORTFOLIO.proof;
 
-  const UPDATED = Date.UTC(2026, 11, 15, 12, 0, 0);
-  const times = {};
+  const DEFAULT_MTIME = Date.UTC(2025, 9, 1, 15, 0, 0);
+  // Realistic, varied timestamps for the read-only base image. Projects use
+  // their repository update dates below. Do not make every file share one time.
+  const times = {
+    '/home/vertigo/README.md': '2026-12-15T12:42:00Z',
+    '/home/vertigo/about.md': '2026-11-27T17:18:00Z',
+    '/home/vertigo/skills.md': '2026-12-08T13:35:00Z',
+    '/home/vertigo/contact.md': '2026-12-15T12:05:00Z',
+    '/home/vertigo/timeline.md': '2026-12-12T18:22:00Z',
+    '/home/vertigo/relocation.md': '2026-12-11T14:30:00Z',
+    '/home/vertigo/resume.md': '2026-12-15T12:36:00Z',
+    '/home/vertigo/notes/README.md': '2025-09-20T16:10:00Z',
+    '/home/vertigo/notes/xss.md': '2025-09-06T21:40:00Z',
+    '/home/vertigo/notes/prompt-injection.md': '2025-09-17T19:05:00Z',
+    '/home/vertigo/notes/flagship-evidence.md': '2026-12-13T15:00:00Z',
+    '/home/vertigo/projects/README.md': '2026-12-15T11:58:00Z',
+    '/home/vertigo/.bashrc': '2025-10-01T15:12:00Z',
+    '/home/vertigo/.profile': '2025-10-01T15:08:00Z',
+    '/etc/hostname': '2025-10-01T15:02:00Z',
+    '/etc/os-release': '2025-10-01T15:00:00Z',
+    '/etc/motd': '2026-12-14T10:15:00Z',
+    '/etc/passwd': '2025-10-01T15:03:00Z',
+    '/etc/shells': '2025-10-01T15:04:00Z',
+    '/tmp/README.txt': '2025-10-01T15:20:00Z'
+  };
+  Object.keys(times).forEach((path) => { times[path] = Date.parse(times[path]); });
 
   const projectList = projects.map((p, i) => {
     return `${String(i + 1).padStart(2, ' ')}. ${p.name} (${p.language}, ${p.year})\n` +
@@ -344,8 +366,8 @@ Henrique Lopes Carvalho, Vertigo
 Brasília, Brazil · Open to relocation to Europe · English working, German beginner
 Email: ${u.email}
 GitHub: ${u.github}
-LinkedIn: TODO add exact URL, do not guess
-CV PDF: TODO add PDF link once exported, then link it here
+LinkedIn: https://www.linkedin.com/in/henrique-lopes-carvalho/
+CV PDF: https://vertigofromouterspace.github.io/vertigo.github.io/assets/Henrique-Carvalho-CV.pdf
 
 Role
 CISO, ClasseTech Soluções em Sistemas, May 2026 to present.
@@ -376,14 +398,14 @@ The readable version of everything here lives on the main page.
 
 ## Start here
 
-- resume              CV summary (PDF export pending)
+- resume              CV summary (resume --pdf opens the PDF)
 - cat about.md        Who I am
 - cat skills.md       What I work with — honest split
 - cat timeline.md     Roles and journey
 - ls projects/        Things I have built
 - cat relocation.md   Europe, target roles, languages and timezone
-- cat contact.md      Email, GitHub, LinkedIn/CV TODO status
-- ls notes/           Short security notes
+- cat contact.md      Email, GitHub, LinkedIn and CV links
+- ls notes/           Short security notes, including sanitized flagship evidence
 
 ## Tips
 
@@ -410,6 +432,7 @@ Open to relocation to Europe for a sponsored Security Engineer, AppSec Engineer,
 - Flagship asset and security platform: 37 screens, 138 rules, Laravel/PHP and React, PostgreSQL, MFA TOTP, endpoint agent for inventory and remote commands (sanitized).
 - Incident work: VoIP compromise forensics, legacy system compromise analysis, repeated pentest cycles across company web systems.
 - Daily security reporting to directors; threat-intel watch for PHP, Laravel, Node, PostgreSQL and vendors.
+- Sanitized flagship case study: evidence.html (or open evidence in the terminal).
 
 ## Beyond the keyboard
 
@@ -463,8 +486,9 @@ See \`ls projects/\` for public project files, or run \`resume\`.
 
 - Email: ${u.email}
 - GitHub: ${u.github}
-- LinkedIn: TODO exact URL
-- CV: cat resume.md, PDF link TODO once it exists
+- LinkedIn: ${u.linkedin}
+- CV: ${u.cv} (or run: resume --pdf; summary: cat resume.md)
+- Flagship evidence (sanitized): ${u.site}evidence.html
 - Location and availability: Brasília, Brazil, America/Sao_Paulo. Open to relocation to Europe, sponsorship needed, remote interviews available.
 `,
 
@@ -528,6 +552,27 @@ Short notes from things I am learning and building.
 
 - xss.md               Cross-site scripting fundamentals (related: SiteXSS)
 - prompt-injection.md  LLM prompt injection notes (related: LLM-Playground)
+- flagship-evidence.md Sanitized overview of the 37-screen / 138-rule platform
+`,
+
+    '/home/vertigo/notes/flagship-evidence.md': `# Flagship evidence — sanitized
+
+Flagship asset and security platform (ClasseTech Soluções em Sistemas):
+- 37 screens
+- 138 security rules / standard
+- Backend stack: Laravel/PHP and React, PostgreSQL
+- MFA TOTP
+- Endpoint agent for inventory and remote commands
+
+Built and operated with AI assistance; architecture and review mine.
+
+This is a public-safe summary. Source code, internal rule text, client/branch
+identifiers, credentials, live endpoints and product screenshots are withheld
+because the platform is internal employer work. A guided walkthrough or live
+demo can be requested by email under appropriate authorization/NDA.
+
+Read the fuller static case study: ${u.site}evidence.html
+Or from the terminal: open evidence
 `,
 
     '/home/vertigo/notes/xss.md': `# XSS — cross-site scripting
@@ -633,13 +678,13 @@ browser via localStorage. Run \`reset\` to restore the default filesystem.
   };
 
   Object.keys(files).forEach((path) => {
-    times[path] = UPDATED;
+    if (times[path] === undefined) times[path] = DEFAULT_MTIME;
   });
 
   projects.forEach((p) => {
     const filePath = `/home/vertigo/projects/${p.slug}.md`;
     files[filePath] = projectFile(p);
-    times[filePath] = p.updated ? Date.parse(p.updated + 'T12:00:00Z') : UPDATED;
+    times[filePath] = p.updated ? Date.parse(p.updated + 'T12:00:00Z') : DEFAULT_MTIME;
   });
 
   window.PORTFOLIO_FILES = files;

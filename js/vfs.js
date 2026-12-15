@@ -45,11 +45,12 @@
     constructor(files, storageKey, home, fileTimes) {
       this.storageKey = storageKey || 'vsh_fs_v1';
       this.home = home || '/home/vertigo';
-      this.baseMtime = Date.UTC(2026, 11, 15, 12, 0, 0);
+      this.baseMtime = Date.UTC(2025, 9, 1, 15, 0, 0);
       this.fileTimes = fileTimes || (typeof window !== 'undefined' && window.PORTFOLIO_FILE_MTIMES) || {};
-      this.base = { type: 'dir', mtime: this.baseMtime, children: new Map() };
+      this.base = { type: 'dir', mtime: 0, children: new Map() };
       this.overlay = {};
       this._buildBase(files || {});
+      this._refreshDirMtimes(this.base);
       this.load();
     }
 
@@ -57,16 +58,28 @@
       Object.keys(files).forEach((path) => this.setBaseFile(path, files[path]));
     }
 
+    _refreshDirMtimes(dir) {
+      let latest = 0;
+      dir.children.forEach((child) => {
+        const t = child.type === 'dir' ? this._refreshDirMtimes(child) : (child.mtime || this.baseMtime);
+        if (t > latest) latest = t;
+      });
+      dir.mtime = latest || this.baseMtime;
+      return dir.mtime;
+    }
+
     setBaseFile(path, content, mtimeOverride) {
       const abs = normalizePath(path);
       const parts = abs.split('/').filter(Boolean);
       let dir = this.base;
+      const dirs = [this.base];
       for (let i = 0; i < parts.length - 1; i++) {
         const name = parts[i];
         if (!dir.children.has(name)) {
-          dir.children.set(name, { type: 'dir', mtime: this.baseMtime, children: new Map() });
+          dir.children.set(name, { type: 'dir', mtime: 0, children: new Map() });
         }
         dir = dir.children.get(name);
+        dirs.push(dir);
       }
       const fileTime = typeof mtimeOverride === 'number'
         ? mtimeOverride
@@ -76,6 +89,8 @@
         content: String(content),
         mtime: fileTime
       });
+      // Keep ancestor directories at least as new as their newest child.
+      dirs.forEach((d) => { if (!d.mtime || fileTime > d.mtime) d.mtime = fileTime; });
     }
 
     load() {

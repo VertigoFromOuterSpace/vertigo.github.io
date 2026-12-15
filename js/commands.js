@@ -980,7 +980,7 @@
     const first = (args[0] || '').toLowerCase();
     if (first === '--pdf' || first === '-p' || first === 'pdf' || first === 'download') {
       if (!u.cv) {
-        return fail(`resume: CV PDF is not exported yet (TODO add PDF link once exported).\nEmail ${u.email} for a copy.`);
+        return fail(`resume: CV PDF link is not configured in js/data.js.\nEmail ${u.email} for a copy.`);
       }
       if (ctx.open) ctx.open(u.cv);
       return ok(`Opening CV PDF ...\n${u.cv}`);
@@ -1077,7 +1077,8 @@
     lines.push('  Pipes work: ' + cyan('cat projects/*.md | grep -i rust'));
     lines.push('  Manuals:    ' + cyan('man <command>') + ' (also stored in /bin/<command>)');
     lines.push('  Start here: ' + cyan('about') + ' · ' + cyan('resume') + ' · ' + cyan('projects') + ' · ' + cyan('relocation') + ' · ' + cyan('contact'));
-    lines.push('  For recruiters: ' + cyan('resume') + ' · ' + cyan('contact') + ' · ' + cyan('open email'));
+    lines.push('  For recruiters: ' + cyan('resume') + ' · ' + cyan('resume --pdf') + ' · ' + cyan('contact') + ' · ' + cyan('open linkedin'));
+    lines.push('  Flagship evidence: ' + cyan('open evidence') + ' (sanitized case study)');
     return ok(lines.join('\n'));
   }
 
@@ -1533,14 +1534,16 @@
       portfolio: u.site,
       linkedin: u.linkedin,
       resume: u.cv,
-      cv: u.cv
+      cv: u.cv,
+      evidence: u.site + 'evidence.html',
+      flagship: u.site + 'evidence.html'
     };
     const known = Object.keys(map).join('|');
     if (!args.length) return fail(`open: usage: open <${known}|URL>`);
     const name = args[0].toLowerCase();
     const isKnown = Object.prototype.hasOwnProperty.call(map, name);
     const target = isKnown ? map[name] : args[0];
-    if (isKnown && !target) return fail(`open: '${name}' is not available yet (TODO supply exact link in js/data.js)`);
+    if (isKnown && !target) return fail(`open: '${name}' is not configured in js/data.js`);
     if (!/^(https?:\/\/|mailto:)/i.test(target)) {
       return fail(`open: unsupported target '${args[0]}' (try ${known})`);
     }
@@ -1556,7 +1559,8 @@
       email: u.email,
       profile: u.site,
       linkedin: u.linkedin,
-      resume: u.cv
+      resume: u.cv,
+      evidence: u.site + 'evidence.html'
     };
     if (!args.length) return fail('curl: try to see a URL\ntry: curl github');
     let key = args[args.length - 1].toLowerCase();
@@ -1581,7 +1585,8 @@
       ...(u.linkedin ? [`linkedin: ${u.linkedin}`] : []),
       `site: ${u.site}`,
       `email: ${u.email}`,
-      ...(u.cv ? [`resume: ${u.cv}`] : [])
+      ...(u.cv ? [`resume: ${u.cv}`] : []),
+      `evidence: ${u.site}evidence.html`
     ];
     return ok(lines.join('\n'));
   }
@@ -1702,7 +1707,7 @@
       name: 'grep', category: 'text', summary: 'Search text for matching patterns',
       usage: 'grep [-inrvcl] PATTERN [FILE]...',
       description: 'Search for PATTERN (regular expression) in each FILE.\n-r searches directories recursively, -i ignores case,\n-v inverts the match, -n shows line numbers, -c counts,\n-l lists matching files.',
-      examples: ["grep -i rust projects/*.md", "grep -rn 'TODO' ~", "cat notes/xss.md | grep -n defense"],
+      examples: ["grep -i rust projects/*.md", "grep -rn 'incident' ~", "cat notes/xss.md | grep -n defense"],
       run: cmdGrep
     },
     {
@@ -1848,7 +1853,7 @@
     {
       name: 'contact', category: 'personal', summary: 'How to reach me',
       usage: 'contact',
-      description: 'Prints ~/contact.md with email, GitHub, LinkedIn/CV TODO status,\nlocation and availability.',
+      description: 'Prints ~/contact.md with email, GitHub, LinkedIn, CV PDF, flagship\nevidence link, location and availability.',
       examples: ['contact'],
       run: cmdContact
     },
@@ -1862,7 +1867,7 @@
     {
       name: 'resume', category: 'personal', summary: 'Print my CV summary',
       usage: 'resume [--pdf]',
-      description: 'Prints ~/resume.md — the CV summary. With --pdf, opens the\nexported PDF once the CV link is supplied (currently TODO).',
+      description: 'Prints ~/resume.md — the CV summary. With --pdf, opens the\nexported CV PDF in a new tab.',
       examples: ['resume', 'resume --pdf'],
       run: cmdResume
     },
@@ -2050,16 +2055,16 @@
     },
     {
       name: 'open', category: 'fun', summary: 'Open a link from my profile',
-      usage: 'open <github|linkedin|email|resume|cv|site|URL>',
-      description: 'Open a link in a new browser tab: GitHub, email, site or any\nhttp(s) URL. LinkedIn and CV open once their links are supplied (TODO).',
-      examples: ['open github', 'open email', 'open linkedin', 'open resume'],
+      usage: 'open <github|linkedin|email|resume|cv|evidence|site|URL>',
+      description: 'Open a link in a new browser tab: GitHub, LinkedIn, email, CV PDF,\nsanitized flagship evidence, site or any http(s) URL.',
+      examples: ['open linkedin', 'open resume', 'open cv', 'open evidence'],
       run: cmdOpen
     },
     {
       name: 'curl', category: 'fun', summary: 'Simulated HTTP request to my profile',
-      usage: 'curl <github|site|email|linkedin|resume>',
+      usage: 'curl <github|site|email|linkedin|resume|evidence>',
       description: 'Simulates fetching my profile endpoints (no real network\nrequests — it prints my details).',
-      examples: ['curl github', 'curl email'],
+      examples: ['curl github', 'curl linkedin', 'curl resume'],
       run: cmdCurl
     },
     {
