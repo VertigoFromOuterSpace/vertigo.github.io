@@ -1,79 +1,228 @@
+:root {
+  --bg: #08080a;
+  --bg-soft: #101014;
+  --border: #1e1e26;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --red: #ff5555;
+  --red-soft: #ff6b6b;
+  --cyan: #67e8f9;
+  --green: #7ee787;
+  --yellow: #f2cc60;
+  --mono: ui-monospace, "JetBrains Mono", "Fira Code", "Cascadia Code", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
-    background-color: #000000;
-    color: #ff0000;
-    font-family: monospace;
-    margin: 0;
-    padding: 10px;
+  height: 100%;
 }
 
-.containerTerminal {
-    min-height: 100vh;
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(255, 85, 85, 0.08), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14.5px;
+  -webkit-font-smoothing: antialiased;
 }
 
-.outputTerminal {
-    margin-bottom: 10px;
+::selection {
+  background: rgba(255, 85, 85, 0.32);
+  color: #ffffff;
 }
 
-.input-line {
-    display: block;
+.terminal {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 22px 26px 14px;
 }
 
-.prompt-container {
-    display: block;
+.output {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a34 transparent;
 }
 
-.prompt-line1 {
-    color: #ff0000;
-    margin: 0;
-    padding: 0;
+.output::-webkit-scrollbar {
+  width: 8px;
 }
 
-.prompt-line2 {
-    color: #ff0000;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
+.output::-webkit-scrollbar-thumb {
+  background: #2a2a34;
+  border-radius: 8px;
 }
 
-.history-item {
-    margin-bottom: 10px;
-    color: #ff0000;
-}
-
-.history-prompt {
-    color: #ff0000;
-    margin: 0;
-    padding: 0;
-}
-
-.history-command {
-    color: #ff0000;
-    margin: 0;
-    padding: 0;
-}
-
-#terminalInput {
-    background-color: #000000;
-    color: #ff0000;
-    border: none;
-    outline: none;
-    flex-grow: 1;
-    font-family: monospace;
-    margin: 0;
-    padding: 0;
+.output::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .output-line {
-    color: #ffffff;
-    white-space: pre-wrap;
-    font-family: monospace;
-    margin: 0 0 10px 0;
-    padding: 0;
+  margin: 2px 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: #d6dde6;
 }
 
-.error-line {
-    color: #ff6666;
-    margin: 0 0 10px 0;
-    padding: 0;
+.output-line.banner {
+  margin-bottom: 14px;
+  line-height: 1.15;
+  font-size: clamp(9px, 2.6vw, 14px);
+  letter-spacing: 0;
+}
+
+.output-line.welcome {
+  margin-bottom: 12px;
+  color: #c9d1d9;
+}
+
+.output-line.completion-line {
+  color: var(--cyan);
+  margin-top: -4px;
+}
+
+.history-line {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.history-line .history-command {
+  color: var(--text);
+}
+
+.prompt-user {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.prompt-sep {
+  color: var(--muted);
+}
+
+.prompt-path {
+  color: var(--cyan);
+}
+
+.prompt-symbol {
+  color: var(--green);
+}
+
+.input-line {
+  display: flex;
+  align-items: center;
+  padding-top: 10px;
+  flex: 0 0 auto;
+}
+
+.prompt {
+  white-space: pre;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.terminal-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 7px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  caret-color: var(--red);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.chip {
+  appearance: none;
+  background: var(--bg-soft);
+  color: var(--muted);
+  border: 1px solid #24242e;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.chip:hover {
+  color: #ffffff;
+  border-color: var(--red);
+  background: #1a1114;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  body {
+    font-size: 13.5px;
+  }
+
+  .terminal {
+    padding: 14px 12px 10px;
+  }
+
+  .terminal-input {
+    font-size: 16px;
+  }
+
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

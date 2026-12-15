@@ -1,252 +1,385 @@
-// Arte ASCII para exibir antes do terminal
-const beforeTerminalArt = `░█░█░█▀▀░█▀▄░▀█▀░▀█▀░█▀▀░█▀█░█▀▀░█▀█░█▀▀
-░▀▄▀░█▀▀░█▀▄░░█░░░█░░█░█░█░█░█▀▀░█░█░▀▀█
-░░▀░░▀▀▀░▀░▀░░▀░░▀▀▀░▀▀▀░▀▀▀░▀░░░▀▀▀░▀▀▀
+// ---------------------------------------------------------------------------
+// Terminal UI: rendering (ANSI + links), input loop, history navigation,
+// tab completion, welcome banner and clickable command suggestions.
+// ---------------------------------------------------------------------------
 
-| Use help.
-`;
+(function () {
+  const PORTFOLIO = window.PORTFOLIO;
+  const VTerm = window.VTerm;
+  const VFS = window.VFS;
 
-// Sistema de arquivos virtual
-const filesystem = {
-    '/': ['projetos'],
-    '/projetos': ['projetos.txt']
-};
+  const outputEl = document.getElementById('output');
+  const inputEl = document.getElementById('terminalInput');
+  const promptEl = document.getElementById('prompt');
+  const chipsEl = document.getElementById('chips');
+  const terminalEl = document.getElementById('terminal');
 
-const fileContents = {
-    '/projetos/projetos.txt': `=== MEUS PROJETOS ===
+  const HISTORY_KEY = 'vsh_history_v1';
+  const ALIAS_KEY = 'vsh_aliases_v1';
+  const FS_KEY = 'vsh_fs_v1';
 
-1. Dark Souls Buddy
-   - Pequeno companheiro no canto da tela, que te dá dicas de vez em quando.
-   - Feito em Python e com pastas e arquivos organizados pra facilitar customização.
-   - Vou refazer em Rust mas futuramente.
+  const ANSI_COLORS = {
+    30: '#5c6370',
+    31: '#ff6b6b',
+    32: '#7ee787',
+    33: '#f2cc60',
+    34: '#79c0ff',
+    35: '#d2a8ff',
+    36: '#56d4dd',
+    37: '#e6edf3',
+    90: '#8b949e',
+    91: '#ff7b72',
+    92: '#7ee787',
+    93: '#f2cc60',
+    94: '#79c0ff',
+    95: '#d2a8ff',
+    96: '#56d4dd',
+    97: '#ffffff'
+  };
 
-2. LLM-Playground
-   - Site para testar suas habilidades em enganar uma inteligência artificial.
-   - Utiliza por padrão a API do Gemini flash. mas pode ser alterado para qualquer outro modelo.
-   - Ainda irei consertar a contagem de pontos e verificações.
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[ch]);
+  }
 
-3. Ainda vou adicionar o resto, calma lá
+  const URL_RE = /(https?:\/\/[^\s<>"']+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g;
 
-=== FIM ===`
-};
-
-// Estado do terminal
-let currentDir = '/';
-
-// Elementos DOM
-const containerTerminal = document.querySelector('.containerTerminal');
-const terminalInput = document.getElementById('terminalInput');
-const inputLine = document.querySelector('.input-line');
-const outputTerminal = document.querySelector('.outputTerminal');
-const currentDirSpan = document.getElementById('currentDir');
-
-// Atualiza o prompt
-function updatePrompt() {
-    const displayDir = currentDir === '/' ? '~' : currentDir;
-    currentDirSpan.textContent = displayDir;
-}
-
-// Processa comandos
-function processCommand(commandLine) {
-    const parts = commandLine.trim().split(/\s+/);
-    const command = parts[0];
-    const args = parts.slice(1);
-
-    switch (command) {
-        case 'ls':
-            return cmdLs(args);
-        case 'cd':
-            return cmdCd(args);
-        case 'cat':
-            return cmdCat(args);
-        case 'pwd':
-            return cmdPwd();
-        case 'help':
-            return cmdHelp();
-        case 'about':
-            return cmdAbout();
-        case 'skills':
-            return cmdSkills();
-        case 'contact':
-            return cmdContact();
-        case 'clear':
-            return { output: 'CLEAR_TERMINAL' };
-        case '':
-            return { output: '' };
-        default:
-            return { output: `bash: ${command}: comando não encontrado` };
+  function linkify(text) {
+    let out = '';
+    let last = 0;
+    let match;
+    URL_RE.lastIndex = 0;
+    while ((match = URL_RE.exec(text)) !== null) {
+      out += escapeHtml(text.slice(last, match.index));
+      let raw = match[0];
+      let trailing = '';
+      const trailMatch = raw.match(/[.,;:]+$/);
+      if (trailMatch && raw.startsWith('http')) {
+        trailing = trailMatch[0];
+        raw = raw.slice(0, -trailing.length);
+      }
+      const href = raw.startsWith('http') ? raw : 'mailto:' + raw;
+      out += `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(raw)}</a>${escapeHtml(trailing)}`;
+      last = match.index + match[0].length;
     }
-}
+    out += escapeHtml(text.slice(last));
+    return out;
+  }
 
-// Comando ls
-function cmdLs(args) {
-    const dir = args.length > 0 ? args[0] : currentDir;
-    const targetDir = resolvePath(dir);
-    
-    if (filesystem[targetDir]) {
-        return { output: filesystem[targetDir].join('  ') };
-    } else {
-        return { output: `ls: não foi possível acessar '${dir}': Arquivo ou diretório inexistente` };
-    }
-}
+  function ansiToHtml(input) {
+    const text = String(input);
+    const parts = text.split(/(\x1b\[[0-9;]*m)/);
+    const state = { color: null, bold: false, underline: false, reverse: false };
+    let html = '';
 
-// Comando cd
-function cmdCd(args) {
-    if (args.length === 0) {
-        currentDir = '/';
-        updatePrompt();
-        return { output: '' };
-    }
-
-    const target = args[0];
-    let newPath;
-
-    if (target === '..') {
-        if (currentDir === '/') {
-            newPath = '/';
-        } else {
-            newPath = '/';
-        }
-    } else if (target.startsWith('/')) {
-        newPath = target;
-    } else if (currentDir === '/') {
-        newPath = '/' + target;
-    } else {
-        newPath = currentDir + '/' + target;
+    function applyCodes(codeStr) {
+      const codes = codeStr.split(';').filter((s) => s !== '');
+      if (!codes.length) {
+        state.color = null;
+        state.bold = false;
+        state.underline = false;
+        state.reverse = false;
+        return;
+      }
+      codes.forEach((code) => {
+        const n = parseInt(code, 10);
+        if (n === 0) {
+          state.color = null;
+          state.bold = false;
+          state.underline = false;
+          state.reverse = false;
+        } else if (n === 1) state.bold = true;
+        else if (n === 22) state.bold = false;
+        else if (n === 4) state.underline = true;
+        else if (n === 24) state.underline = false;
+        else if (n === 7) state.reverse = true;
+        else if (n === 27) state.reverse = false;
+        else if (n === 39) state.color = null;
+        else if (n === 49) state.reverse = false;
+        else if (ANSI_COLORS[n]) state.color = ANSI_COLORS[n];
+      });
     }
 
-    if (filesystem[newPath] || newPath === '/') {
-        currentDir = newPath;
-        updatePrompt();
-        return { output: '' };
-    } else {
-        return { output: `cd: ${target}: Arquivo ou diretório inexistente` };
+    for (const part of parts) {
+      if (!part) continue;
+      const m = part.match(/^\x1b\[([0-9;]*)m$/);
+      if (m) {
+        applyCodes(m[1]);
+        continue;
+      }
+      const styles = [];
+      if (state.reverse) {
+        styles.push('background-color:' + (state.color || '#e6edf3'));
+        styles.push('color:#0a0a0c');
+      } else if (state.color) {
+        styles.push('color:' + state.color);
+      }
+      if (state.bold) styles.push('font-weight:700');
+      if (state.underline) styles.push('text-decoration:underline');
+      const content = linkify(part);
+      if (styles.length) html += `<span style="${styles.join(';')}">${content}</span>`;
+      else html += content;
     }
-}
+    return html;
+  }
 
-// Comando cat
-function cmdCat(args) {
-    if (args.length === 0) {
-        return { output: 'cat: faltando operando' };
+  function scrollToBottom() {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    outputEl.scrollTop = outputEl.scrollHeight;
+  }
+
+  function appendOutput(raw, className) {
+    if (raw === null || raw === undefined) return;
+    let text = String(raw).replace(/\n+$/, '');
+    if (text === '') return;
+    const div = document.createElement('div');
+    div.className = 'output-line' + (className ? ' ' + className : '');
+    div.innerHTML = ansiToHtml(text);
+    outputEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  function displayDir(cwd) {
+    const home = PORTFOLIO.user.shell ? '/home/' + PORTFOLIO.user.username : '/home/vertigo';
+    if (cwd === home) return '~';
+    if (cwd.startsWith(home + '/')) return '~' + cwd.slice(home.length);
+    return cwd;
+  }
+
+  // -------------------------------------------------------------------------
+  // Virtual filesystem + shell setup
+  // -------------------------------------------------------------------------
+
+  const vfs = new VFS(window.PORTFOLIO_FILES, FS_KEY, '/home/vertigo');
+
+  // Every command exists as a file in /bin containing its manual page.
+  const commandList = VTerm.commands;
+  const commandMap = {};
+  commandList.forEach((cmd) => {
+    commandMap[cmd.name] = cmd;
+    vfs.setBaseFile('/bin/' + cmd.name, VTerm.formatManPage(cmd));
+  });
+
+  // Dynamic /proc files based on the visitor's browser.
+  (function addProcFiles() {
+    const nav = typeof navigator !== 'undefined' ? navigator : {};
+    const cores = Math.max(1, nav.hardwareConcurrency || 4);
+    const cpuLines = [];
+    for (let i = 0; i < cores; i++) {
+      cpuLines.push(`processor\t: ${i}`);
+      cpuLines.push('vendor_id\t: JavaScript Virtual CPU');
+      cpuLines.push('model name\t: Web Computing Core');
+      cpuLines.push('');
     }
+    cpuLines.push(`platform\t: ${nav.platform || 'unknown'}`);
+    cpuLines.push(`language\t: ${nav.language || 'en-US'}`);
+    cpuLines.push(`user agent\t: ${nav.userAgent || 'unknown'}`);
+    const memMb = (nav.deviceMemory || 8) * 1024;
+    const meminfo = [
+      `MemTotal:       ${String(memMb * 1024).padStart(8)} kB`,
+      `MemFree:        ${String(Math.floor(memMb * 1024 * 0.55)).padStart(8)} kB`,
+      `MemAvailable:   ${String(Math.floor(memMb * 1024 * 0.7)).padStart(8)} kB`
+    ].join('\n') + '\n';
+    vfs.setBaseFile('/proc/version', `VertigoOS version 6.12.0-vsh (vertigo@vfos) #1 SMP PREEMPT_DYNAMIC ${new Date().toUTCString()}\n`);
+    vfs.setBaseFile('/proc/cpuinfo', cpuLines.join('\n') + '\n');
+    vfs.setBaseFile('/proc/meminfo', meminfo);
+  })();
 
-    const filePath = resolvePath(args[0]);
-    
-    if (fileContents[filePath]) {
-        return { output: fileContents[filePath] };
-    } else {
-        return { output: `cat: ${args[0]}: Arquivo ou diretório inexistente` };
+  const api = {
+    clear: () => {
+      outputEl.innerHTML = '';
+    },
+    open: (url) => {
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
-}
+  };
 
-// Comando pwd
-function cmdPwd() {
-    return { output: currentDir };
-}
-
-// Comando help
-function cmdHelp() {
-    return {
-        output: `Comandos disponíveis:
-ls [dir]       - Lista arquivos e diretórios
-cd <dir>       - Muda de diretório
-cat <arquivo>  - Mostra conteúdo de arquivo
-pwd            - Mostra diretório atual
-help           - Mostra esta mensagem
-about          - Informações sobre o desenvolvedor
-skills         - Minhas habilidades
-contact        - Formas de contato
-clear          - Limpa o terminal`
-    };
-}
-
-// Comando about
-function cmdAbout() {
-    return {
-        output: `Desenvolvedor Full Stack apaixonado por tecnologia.
-Especializado em Web Development e muito mais!`
-    };
-}
-
-// Comando skills
-function cmdSkills() {
-    return {
-        output: `Skills:
-- Rust
-- JavaScript/TypeScript
-- HTML/CSS
-- Git
-- Linux`
-    };
-}
-
-// Comando contact
-function cmdContact() {
-    return {
-        output: `Contato:
-GitHub: VertigoFromOuterSpace
-Email: seu-email@exemplo.com`
-    };
-}
-
-// Resolve caminhos relativos/absolutos
-function resolvePath(path) {
-    if (path.startsWith('/')) {
-        return path;
+  const shell = new VTerm.Shell({
+    vfs,
+    commands: commandMap,
+    commandList,
+    profile: PORTFOLIO,
+    api,
+    defaultAliases: {
+      ll: 'ls -l',
+      la: 'ls -la',
+      cls: 'clear'
     }
-    
-    if (currentDir === '/') {
-        return '/' + path;
-    } else {
-        return currentDir + '/' + path;
-    }
-}
+  });
 
-// Event listener para Enter
-terminalInput.addEventListener('keydown', function(event) {
+  // -------------------------------------------------------------------------
+  // Prompt & history echo
+  // -------------------------------------------------------------------------
+
+  function promptMarkup(dir) {
+    const u = PORTFOLIO.user;
+    return `<span class="prompt-user">${escapeHtml(u.username)}@${escapeHtml(u.hostname)}</span>` +
+      `<span class="prompt-sep">:</span>` +
+      `<span class="prompt-path">${escapeHtml(dir)}</span>` +
+      `<span class="prompt-symbol">$</span>`;
+  }
+
+  function updatePrompt() {
+    promptEl.innerHTML = promptMarkup(displayDir(shell.cwd));
+  }
+
+  function addHistoryLine(dir, command) {
+    const line = document.createElement('div');
+    line.className = 'history-line';
+    line.innerHTML = promptMarkup(dir) + ' <span class="history-command">' + escapeHtml(command) + '</span>';
+    outputEl.appendChild(line);
+  }
+
+  // -------------------------------------------------------------------------
+  // Command submission
+  // -------------------------------------------------------------------------
+
+  let historyIndex = shell.history.length;
+  let pendingDraft = null;
+
+  function submitCommand(line) {
+    const trimmed = String(line || '').trim();
+    if (!trimmed) return;
+    addHistoryLine(displayDir(shell.cwd), line);
+    shell.addHistory(line);
+    historyIndex = shell.history.length;
+    pendingDraft = null;
+    const result = shell.executeLine(line);
+    if (result.out) appendOutput(result.out);
+    updatePrompt();
+    scrollToBottom();
+  }
+
+  // -------------------------------------------------------------------------
+  // Welcome screen
+  // -------------------------------------------------------------------------
+
+  function printWelcome() {
+    const u = PORTFOLIO.user;
+    const banner = '\x1b[31m' + PORTFOLIO.banner + '\x1b[0m';
+    appendOutput(banner, 'banner');
+    appendOutput(
+      `Welcome to vertigo.sh — an interactive terminal portfolio.\n` +
+      `\x1b[1m${u.name} (${u.alias})\x1b[0m · ${u.role} · ${u.tagline}\n\n` +
+      `Type \x1b[36mhelp\x1b[0m to list commands, \x1b[36mabout\x1b[0m to meet me, or \x1b[36mtree ~\x1b[0m to explore.\n` +
+      `Tab completes commands and paths · ↑/↓ walks history · files you create persist in your browser.`,
+      'welcome'
+    );
+  }
+
+  function renderChips() {
+    chipsEl.innerHTML = '';
+    PORTFOLIO.suggestions.forEach((cmd) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = cmd;
+      btn.addEventListener('click', () => {
+        submitCommand(cmd);
+        if (window.matchMedia('(pointer: fine)').matches) inputEl.focus();
+      });
+      chipsEl.appendChild(btn);
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Input events
+  // -------------------------------------------------------------------------
+
+  inputEl.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
-        event.preventDefault();
-        const command = terminalInput.value;
-        
-        // Adiciona comando ao histórico
-        const displayDir = currentDir === '/' ? '~' : currentDir;
-        const historyLine = document.createElement('div');
-        historyLine.innerHTML = `<div class="history-prompt">┌──(vfos㉿vfos)-[${displayDir}]</div><div class="history-command">└─$ ${command}</div>`;
-        historyLine.classList.add('history-item');
-        outputTerminal.appendChild(historyLine);
-
-        // Processa comando
-        if (command.trim() !== '') {
-            const result = processCommand(command);
-            
-            if (result.output === 'CLEAR_TERMINAL') {
-                outputTerminal.innerHTML = '';
-            } else if (result.output) {
-                const resultLine = document.createElement('pre');
-                resultLine.textContent = result.output;
-                resultLine.classList.add('output-line');
-                outputTerminal.appendChild(resultLine);
-            }
-        }
-
-        terminalInput.value = '';
-        containerTerminal.scrollTop = containerTerminal.scrollHeight;
+      event.preventDefault();
+      const line = inputEl.value;
+      inputEl.value = '';
+      submitCommand(line);
+      return;
     }
-});
 
-// Inicializa
-updatePrompt();
+    if (event.key === 'ArrowUp') {
+      if (!shell.history.length) return;
+      event.preventDefault();
+      if (historyIndex >= shell.history.length) {
+        pendingDraft = inputEl.value;
+        historyIndex = shell.history.length;
+      }
+      if (historyIndex > 0) historyIndex--;
+      inputEl.value = shell.history[historyIndex] || '';
+      requestAnimationFrame(() => {
+        inputEl.selectionStart = inputEl.selectionEnd = inputEl.value.length;
+      });
+      return;
+    }
 
-// Exibe arte ASCII antes do terminal
-function displayWelcomeArt() {
-    const artElement = document.createElement('pre');
-    artElement.textContent = beforeTerminalArt;
-    artElement.style.color = '#ff0000';
-    artElement.style.margin = '0 0 20px 0';
-    artElement.style.padding = '0';
-    artElement.style.fontFamily = 'monospace';
-    outputTerminal.appendChild(artElement);
-}
+    if (event.key === 'ArrowDown') {
+      if (!shell.history.length) return;
+      event.preventDefault();
+      if (historyIndex < shell.history.length) {
+        historyIndex++;
+        if (historyIndex === shell.history.length) inputEl.value = pendingDraft || '';
+        else inputEl.value = shell.history[historyIndex] || '';
+      }
+      return;
+    }
 
-// Exibe a arte ao carregar a página
-displayWelcomeArt();
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      const result = shell.complete(inputEl.value);
+      inputEl.value = result.line;
+      if (result.candidates && result.candidates.length > 1) {
+        appendOutput('\x1b[36m' + result.candidates.join('  ') + '\x1b[0m', 'completion-line');
+      }
+      requestAnimationFrame(() => {
+        inputEl.selectionStart = inputEl.selectionEnd = inputEl.value.length;
+      });
+      return;
+    }
+
+    if (event.ctrlKey && (event.key === 'l' || event.key === 'L')) {
+      event.preventDefault();
+      outputEl.innerHTML = '';
+      return;
+    }
+
+    if (event.ctrlKey && (event.key === 'c' || event.key === 'C')) {
+      event.preventDefault();
+      if (inputEl.value) {
+        addHistoryLine(displayDir(shell.cwd), inputEl.value + '^C');
+        inputEl.value = '';
+      }
+      historyIndex = shell.history.length;
+      pendingDraft = null;
+      return;
+    }
+
+    if (event.ctrlKey && (event.key === 'u' || event.key === 'U')) {
+      event.preventDefault();
+      inputEl.value = '';
+      return;
+    }
+  });
+
+  terminalEl.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    const selection = window.getSelection ? window.getSelection().toString() : '';
+    if (selection) return;
+    const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    if (finePointer || event.target.closest('.input-line')) inputEl.focus();
+  });
+
+  // -------------------------------------------------------------------------
+  // Boot
+  // -------------------------------------------------------------------------
+
+  printWelcome();
+  renderChips();
+  updatePrompt();
+  inputEl.value = '';
+  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    inputEl.focus();
+  }
+})();
