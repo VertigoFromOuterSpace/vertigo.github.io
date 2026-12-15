@@ -3,8 +3,8 @@
 // Edit this file to update the portfolio — terminal commands, virtual files
 // and man pages are generated from it.
 //
-// NOTE: keep the links below in sync with index.html (or let terminal.js
-// hydrate [data-link] elements from these values at load time).
+// NOTE: keep the visible HTML fallbacks in index.html in sync with these values.
+// [data-link] elements are hydrated from here at load time.
 // ---------------------------------------------------------------------------
 
 window.PORTFOLIO = {
@@ -16,18 +16,23 @@ window.PORTFOLIO = {
     alias: 'Vertigo',
     handle: 'VertigoFromOuterSpace',
     role: 'Security Engineer',
-    tagline: 'Incident Response · Infrastructure & AI Security',
-    company: 'ClasseTech',
-    companyRole: 'Security Engineer (CISO)',
-    location: 'Brazil',
+    headline: 'Henrique Carvalho (Vertigo) · Security Engineer, Incident Response and AI Security · CISO at ClasseTech, Brasília · Penetration testing, web and AI/LLM application security',
+    tagline: 'Incident Response and AI Security',
+    focus: 'Penetration testing, web and AI/LLM application security',
+    company: 'ClasseTech Soluções em Sistemas',
+    companyShort: 'ClasseTech',
+    companyRole: 'CISO',
+    location: 'Brasília, Brazil',
     relocationStatus: 'Open to relocation to Europe',
     timezone: 'America/Sao_Paulo',
+    githubBio: 'Security Engineer | Incident Response, Infrastructure and AI Security | LLM Security | Open to relocation to Europe',
     email: 'justhenriquecarvalho@gmail.com',
     github: 'https://github.com/VertigoFromOuterSpace',
-    // TODO: verify / replace with your exact LinkedIn profile URL.
-    linkedin: 'https://www.linkedin.com/in/henrique-lopes-carvalho/',
+    // TODO: add exact LinkedIn profile URL once supplied. Do not guess.
+    linkedin: '',
+    // TODO: add exported CV PDF URL once exported. Do not fabricate a PDF.
+    cv: '',
     site: 'https://vertigofromouterspace.github.io/vertigo.github.io/',
-    cv: 'https://vertigofromouterspace.github.io/vertigo.github.io/assets/Henrique-Carvalho-CV.pdf',
     shell: '/bin/vsh',
     osName: 'VertigoOS'
   },
@@ -35,10 +40,11 @@ window.PORTFOLIO = {
   relocation: {
     status: 'Open to relocating to Europe',
     workAuthorization: 'Visa sponsorship required',
-    currentLocation: 'Brazil',
+    targetRoles: ['Security Engineer', 'AppSec Engineer', 'Detection and Automation Engineer'],
+    currentLocation: 'Brasília, Brazil',
     timezone: 'America/Sao_Paulo (UTC−3)',
     timezoneIana: 'America/Sao_Paulo',
-    availability: 'Open to security engineering roles in Europe',
+    availability: 'Open to relocation to Europe, sponsorship needed, remote interviews available',
     languages: [
       { language: 'Portuguese', level: 'Native' },
       { language: 'English', level: 'Working proficiency' },
@@ -47,9 +53,19 @@ window.PORTFOLIO = {
   },
 
   education: {
-    degree: 'Bachelor’s degree',
-    institution: '',
     completed: 'August 2026'
+  },
+
+  certifications: {
+    claimed: 'Codecademy courses only so far — no proctored certification claimed.',
+    next: 'Next planned when funded: ISC2 CC or Security+, then employer-sponsored PEN-200 after landing in Europe.',
+    note: 'Codecademy AWS course is not an AWS certification.'
+  },
+
+  skills: {
+    security: 'Incident response, forensics, vulnerability management, AppSec review and LLM prompt injection testing — including indirect injection through documents and tool output, agent guardrails, and human escalation design.',
+    builtWithAI: 'Built and operated with AI assistance (architecture and review mine): PHP 8.4 / Laravel 13, Node/TypeScript, PostgreSQL, Docker, nginx, Tailscale, Cloudflare.',
+    unaided: 'Unaided coding practice in progress: Python, security automation, log parsing, APIs.'
   },
 
   // Quantified, public-safe proof points. No client names, secrets or live
@@ -57,64 +73,63 @@ window.PORTFOLIO = {
   proof: [
     {
       value: '12',
-      label: 'AI assistants in production',
-      detail: 'Built and operated 12 AI assistants in production across real workflows.'
+      label: 'department AI assistants in production',
+      detail: 'Built and operated 12 AI assistants in production. Found and fixed an assistant claiming full legal support it did not have — scope is now interpretation support only, and out-of-scope requests escalate to a human.'
     },
     {
-      value: '138',
-      label: 'rules in the security baseline',
-      detail: 'Authored a 138-rule security standard for multi-branch infrastructure; public summary sanitized.'
+      value: '37 / 138',
+      label: 'platform screens / security rules',
+      detail: 'Flagship asset and security platform: 37 screens and a 138-rule standard — Laravel/PHP and React, PostgreSQL, MFA TOTP, and an endpoint agent for inventory and remote commands (sanitized).'
     },
     {
       value: '28 / 9',
       label: 'domains / servers in pentest scope',
-      detail: 'Black-box and gray-box web and infrastructure assessment across 28 domains and 9 servers. No client data published.'
+      detail: 'Repeated black-box and gray-box pentest cycles across company web systems; 28 domains and 9 servers in scope. No client data published.'
     },
     {
-      value: '1',
-      label: 'production intrusion investigated',
-      detail: 'Forensic analysis and reverse engineering of a production VoIP server compromise, including attack path and IOC reconstruction.'
+      value: '2',
+      label: 'compromise investigations',
+      detail: 'Incident work: VoIP compromise forensics and legacy system compromise analysis, plus repeated pentest cycles across company web systems.'
     }
   ],
 
   experience: [
     {
-      company: 'ClasseTech',
-      role: 'Security Engineer (CISO)',
-      period: '2026 — Present',
-      location: 'Brazil',
-      summary: 'Run security engineering at ClasseTech across incident response, infrastructure and AI systems.',
+      company: 'ClasseTech Soluções em Sistemas',
+      role: 'CISO',
+      period: 'May 2026 — Present',
+      location: 'Brasília, Brazil',
+      summary: 'I run security for a multi-branch operation: infrastructure, incident response and forensics, vulnerability management, and AI assistants in production.',
       highlights: [
-        'Built and operated 12 AI assistants in production, covering automation and security-sensitive workflows.',
-        'Led forensic analysis and reverse engineering of a production VoIP server intrusion; reconstructed the attack path and indicators of compromise.',
-        'Authored a 138-rule security baseline for multi-branch infrastructure, turning recurring hardening checks into a repeatable standard (public details sanitized).',
-        'Led black-box and gray-box web/infrastructure pentests across 28 domains and 9 servers, producing remediation-focused findings without exposing client data.'
+        'Built and operated 12 department AI assistants in production. Found and fixed an assistant claiming full legal support it did not have — scope is now interpretation support only, and out-of-scope requests escalate to a human.',
+        'My remit includes the flagship asset and security platform: 37 screens and a 138-rule standard — Laravel/PHP and React, PostgreSQL, MFA TOTP, and an endpoint agent for inventory and remote commands (sanitized).',
+        'Incident response and forensics: VoIP compromise forensics, legacy system compromise analysis, and repeated pentest cycles across company web systems.',
+        'Daily security reporting to directors; threat-intel watch for PHP, Laravel, Node, PostgreSQL and vendors.'
       ]
+    },
+    {
+      company: 'ClasseTech Soluções em Sistemas',
+      role: 'Infrastructure and AI Analyst',
+      period: 'Aug 2025 — May 2026',
+      location: 'Brasília, Brazil',
+      summary: '',
+      highlights: []
+    },
+    {
+      company: 'ClasseTech Soluções em Sistemas',
+      role: 'IT Support Intern',
+      period: 'Jun 2023 — Jul 2025',
+      location: 'Brasília, Brazil',
+      summary: '',
+      highlights: []
     }
   ],
-
-  // TODO: update url with the live Gumroad permalink after publishing the kit.
-  shop: {
-    name: 'Security Starter Kit',
-    price: 49,
-    priceLabel: '$49',
-    currency: 'USD',
-    url: 'https://vertigofromouterspace.gumroad.com/l/security-kit',
-    summary: 'Practical security notes, checklists and templates for hardening web applications, infrastructure and AI assistants — distilled from real production work.',
-    includes: [
-      'Hardening checklists for web and infrastructure',
-      'AI assistant / prompt-injection security notes',
-      'Incident-response field notes and templates',
-      'Instant download · one-time purchase on Gumroad'
-    ],
-    note: 'Client data, employer secrets and live credentials are not included.'
-  },
 
   banner: `░█░█░█▀▀░█▀▄░▀█▀░▀█▀░█▀▀░█▀█░█▀▀░█▀█░█▀▀
 ░▀▄▀░█▀▀░█▀▄░░█░░░█░░█░█░█░█░█▀▀░█░█░▀▀█
 ░░▀░░▀▀▀░▀░▀░░▀░░▀▀▀░▀▀▀░▀▀▀░▀░░░▀▀▀░▀▀▀`,
 
-  suggestions: ['about', 'resume', 'projects', 'relocation', 'shop', 'contact', 'neofetch', 'help'],
+  suggestions: ['about', 'resume', 'projects', 'relocation', 'contact', 'skills', 'neofetch', 'help'],
 
   // Public, non-sensitive personal details used for personality in system commands.
   interests: {
@@ -147,12 +162,12 @@ window.PORTFOLIO = {
     'Hidden files exist. Try `ls -la`.',
     'Type `sudo hire-me` and see what happens.',
     'Need the short version? Type `resume`.',
-    'Open to Europe? Type `relocation` or `open linkedin`.',
+    'Open to Europe? Type `relocation`.',
     'Dark Souls taught me perseverance; Linux taught me patience.',
     'Patience is a stat you level up in Dark Souls — and in debugging.',
     'A good spell solves a problem; it does not always need to win a fight.',
     'After work, I will have more space. Until then: `free`.',
-    'Curious about the kit? Type `shop` or `open shop`.'
+    'Recruiters: type `resume`, then `contact`.'
   ]
 };
 
@@ -280,7 +295,7 @@ window.PORTFOLIO.projects = [
       '',
       'Highlights:',
       '- Virtual filesystem with tab completion, pipes, redirection and persistent writes',
-      '- 70+ Unix-like commands and manual pages',
+      '- Unix-like commands and manual pages',
       '- Static page mirrors the terminal for recruiters, ATS, SEO and mobile',
       '- Profile data lives in a single file: js/data.js'
     ].join('\n')
@@ -296,8 +311,6 @@ window.PORTFOLIO.projects = [
   const projects = window.PORTFOLIO.projects;
   const relocation = window.PORTFOLIO.relocation;
   const education = window.PORTFOLIO.education;
-  const experience = window.PORTFOLIO.experience;
-  const shop = window.PORTFOLIO.shop;
   const proof = window.PORTFOLIO.proof;
 
   const UPDATED = Date.UTC(2026, 11, 15, 12, 0, 0);
@@ -325,74 +338,51 @@ ${p.body}
 `;
   }
 
-  const resumeText = `# ${u.legalName} — ${experience[0].role}
+  const resumeText = `Resume
 
-${u.email} · ${u.linkedin}
-${u.github} · ${u.site}
+Henrique Lopes Carvalho, Vertigo
+Brasília, Brazil · Open to relocation to Europe · English working, German beginner
+Email: ${u.email}
+GitHub: ${u.github}
+LinkedIn: TODO add exact URL, do not guess
+CV PDF: TODO add PDF link once exported, then link it here
 
-## Summary
+Role
+CISO, ClasseTech Soluções em Sistemas, May 2026 to present.
+Before that: Infrastructure and AI Analyst, Aug 2025 to May 2026. IT Support Intern, Jun 2023 to Jul 2025.
 
-Security Engineer running security at ${u.company}. Hands-on across incident response and forensics,
-infrastructure security and AI/LLM security. Graduated in ${education.completed}; open to relocating to Europe
-with visa sponsorship required.
+Proof, sanitized
+12 department AI assistants in production. Found and fixed an assistant claiming full legal support it did not have. Scope now interpretation support only, out of scope escalates to a human.
+Flagship asset and security platform: 37 screens, 138 rules, Laravel/PHP and React, PostgreSQL, MFA TOTP, endpoint agent for inventory and remote commands.
+Incident work: VoIP compromise forensics, legacy system compromise analysis, repeated pentest cycles across company web systems.
+Daily security reporting to directors, threat intel watch for PHP, Laravel, Node, PostgreSQL and vendors.
 
-## Experience
+Skills, honest split
+Built and operated with AI assistance, architecture and review mine: PHP 8.4/Laravel 13, Node/TypeScript, PostgreSQL, Docker, nginx, Tailscale, Cloudflare.
+Unaided coding practice in progress: Python, security automation, log parsing, APIs.
+Security: incident response, forensics, vulnerability management, AppSec review, LLM prompt injection testing.
 
-### ${experience[0].role} — ${experience[0].company} (${experience[0].period})
-
-${experience[0].highlights.map((h) => '- ' + h).join('\n')}
-
-## Selected projects
-
-- LLM-Playground — prompt injection playground for testing LLM guardrails (JavaScript, Gemini API)
-- SiteXSS — hands-on sandbox for understanding cross-site scripting
-- Grimoire — e-book reader written in Rust, an alternative to Foliate
-- DarkSoulsBuddy — configurable Python desktop companion
-- vertigo.github.io — static-first portfolio with a Unix-like terminal
-
-## Skills
-
-- Incident response & forensics, IOC reconstruction, reverse engineering
-- Infrastructure security, hardening baselines, exposure review
-- AI/LLM security, prompt injection testing, production AI assistants
-- Web/API pentesting, XSS and application security fundamentals
-- Rust, Python, JavaScript/TypeScript, Bash, Linux, Git, Nmap, Nuclei, curl
-
-## Education
-
-${education.degree}${education.institution ? ' — ' + education.institution : ''} · Graduated ${education.completed}
-
-## Languages
-
-Portuguese (native) · English (working proficiency) · German (beginner)
-
-## Relocation
-
-${relocation.status} · ${relocation.workAuthorization} · Timezone: ${relocation.timezone}
-
-Download the PDF: ${u.cv}
-Or from this terminal: open resume  (also: resume --pdf)
+Certifications
+Codecademy courses only so far. No proctored cert claimed. Next planned when funded: ISC2 CC or Security+, then employer sponsored PEN-200 after Europe landing. Do not list Codecademy AWS as an AWS certification.
 `;
 
   const files = {
     '/home/vertigo/README.md': `# Hey, I'm ${u.name} — aka ${u.alias} (${u.handle})
 
-${u.role} at ${u.company} · ${u.tagline}
-Based in ${u.location} · ${relocation.status} · ${relocation.workAuthorization}
+${u.headline}
 
 This terminal is my portfolio: a small Linux-like machine you can explore.
 The readable version of everything here lives on the main page.
 
 ## Start here
 
-- resume              CV summary + PDF link
+- resume              CV summary (PDF export pending)
 - cat about.md        Who I am
-- cat skills.md       What I work with
-- cat timeline.md     Experience and journey
+- cat skills.md       What I work with — honest split
+- cat timeline.md     Roles and journey
 - ls projects/        Things I have built
-- cat relocation.md   Europe, languages and timezone
-- cat contact.md      Email, LinkedIn, GitHub and shop
-- shop                Security Starter Kit (${shop.priceLabel})
+- cat relocation.md   Europe, target roles, languages and timezone
+- cat contact.md      Email, GitHub, LinkedIn/CV TODO status
 - ls notes/           Short security notes
 
 ## Tips
@@ -404,34 +394,22 @@ The readable version of everything here lives on the main page.
 - Writes persist in your browser; \`reset\` restores the filesystem
 `,
 
-    '/home/vertigo/about.md': `# About me
+    '/home/vertigo/about.md': `Henrique Carvalho, Vertigo
 
-I'm ${u.name}, known online as ${u.alias} (${u.handle}).
+Security Engineer and CISO at ClasseTech Soluções em Sistemas, Brasília, Brazil. Graduated Aug 2026.
 
-I'm a Security Engineer based in Brazil, currently running security at
-${u.company} as ${u.companyRole}. I work across incident response and
-forensics, infrastructure security and AI application security.
+I run security for a multi-branch operation: infrastructure, incident response and forensics, vulnerability management, and AI assistants in production. Current proof, sanitized: 12 department AI assistants in production, one asset and security platform with 37 screens and a 138 rule standard, backend systems on PHP/Laravel and Node/PostgreSQL.
 
-## What I do
+Focus: penetration testing, web application security, AI/LLM security. Prompt injection, indirect injection through documents and tool output, agent guardrails, human escalation design.
 
-- Incident response & forensics — investigated a production VoIP server
-  intrusion, reconstructed the attack path and documented IOCs.
-- Infrastructure security — authored a ${proof[1].value}-rule security
-  baseline for multi-branch infrastructure (public details sanitized).
-- AI security — built and operated ${proof[0].value} AI assistants in
-  production and test LLM guardrails with prompt injection.
-- Pentesting — web and infrastructure assessments; latest scope covered
-  28 domains and 9 servers, with no client data published.
+Open to relocation to Europe for a sponsored Security Engineer, AppSec Engineer, or Detection and Automation Engineer role. English working language. German beginner. Timezone America/Sao_Paulo until relocation.
 
-## Quick facts
+## Proof notes
 
-- Role:       ${u.role} (${u.companyRole}) at ${u.company}
-- Focus:      ${u.tagline}
-- Location:   ${relocation.currentLocation} · ${relocation.status.toLowerCase()} (${relocation.workAuthorization.toLowerCase()})
-- Timezone:   ${relocation.timezone}
-- Languages:  Portuguese (native), English (working), German (beginner)
-- Education:  Graduated ${education.completed}
-- Daily driver: Linux
+- 12 department AI assistants in production. Found and fixed an assistant claiming full legal support it did not have — scope now interpretation support only, out of scope escalates to a human.
+- Flagship asset and security platform: 37 screens, 138 rules, Laravel/PHP and React, PostgreSQL, MFA TOTP, endpoint agent for inventory and remote commands (sanitized).
+- Incident work: VoIP compromise forensics, legacy system compromise analysis, repeated pentest cycles across company web systems.
+- Daily security reporting to directors; threat-intel watch for PHP, Laravel, Node, PostgreSQL and vendors.
 
 ## Beyond the keyboard
 
@@ -447,85 +425,99 @@ Try \`resume\`, \`ls projects/\` or \`cat timeline.md\` next.
 
     '/home/vertigo/skills.md': `# Skills
 
+## Built and operated with AI assistance (architecture and review mine)
+- PHP 8.4 / Laravel 13
+- Node / TypeScript
+- PostgreSQL
+- Docker
+- nginx
+- Tailscale
+- Cloudflare
+
+## Unaided coding practice in progress
+- Python
+- Security automation
+- Log parsing
+- APIs
+
 ## Security
-- Incident response & forensics — production VoIP server intrusion analysis,
-  reverse engineering, attack-path reconstruction and IOC documentation
-- Infrastructure security — hardening, security baselines and exposure review;
-  authored a ${proof[1].value}-rule baseline for multi-branch infrastructure
-- AI / LLM security — prompt injection testing (LLM-Playground) and
-  production AI assistants (${proof[0].value} built and operated)
-- Web & API pentesting — black-box and gray-box assessments across 28 domains
-  and 9 servers; XSS and web fundamentals (SiteXSS)
+- Incident response, forensics, vulnerability management, AppSec review
+- LLM prompt injection testing — direct and indirect injection through documents and tool output, agent guardrails, human escalation design
+- Penetration testing across company web systems (repeated cycles; one scope covered 28 domains and 9 servers)
+- Flagship asset and security platform: 37 screens, 138 rules, MFA TOTP, endpoint agent for inventory and remote commands
 
-## Languages
-- Rust         CLI tools and applications (Grimoire, BTRP)
-- Python       Practical tooling (DarkSoulsBuddy, DS3DamageReduction)
-- JavaScript   Interactive web apps (LLM-Playground, this terminal)
-- TypeScript   Web development
-- HTML / CSS   Front-end and security demos (SiteXSS, LLM-Playground)
-- Bash         Daily automation and terminal workflows
+## Public projects
+- Rust: Grimoire (e-book reader), BTRP (CLI experiment)
+- Python: DarkSoulsBuddy, DS3DamageReduction
+- JavaScript / HTML / CSS: LLM-Playground, SiteXSS, this terminal
 
-## Tools & systems
-- Linux — daily driver and main environment
-- Git — version control
-- Nmap, Nuclei, curl and custom scanners — recon and web/infra assessment
-- REST APIs — integrating LLMs such as Gemini
-- Rust web services (Actix-web), shell scripting and terminal tooling
+## Certifications
+Codecademy courses only so far. No proctored cert claimed. Next planned when
+funded: ISC2 CC or Security+, then employer sponsored PEN-200 after Europe
+landing. Codecademy AWS course is not an AWS certification.
 
-See \`ls projects/\` for the evidence behind each skill, or run \`resume\`.
+See \`ls projects/\` for public project files, or run \`resume\`.
 `,
 
     '/home/vertigo/contact.md': `# Contact
 
-- Email:    ${u.email}
-- LinkedIn: ${u.linkedin}
-- GitHub:   ${u.github}
-- Site:     ${u.site}
-- Resume:   ${u.cv}
-- Shop:     ${shop.name} (${shop.priceLabel}) — ${shop.url}
-
-Want to talk about security, Rust, or a role in Europe?
-Send an email, connect on LinkedIn, or open an issue on GitHub.
-Try \`open email\`, \`open linkedin\`, \`open resume\` or \`open shop\`.
+- Email: ${u.email}
+- GitHub: ${u.github}
+- LinkedIn: TODO exact URL
+- CV: cat resume.md, PDF link TODO once it exists
+- Location and availability: Brasília, Brazil, America/Sao_Paulo. Open to relocation to Europe, sponsorship needed, remote interviews available.
 `,
 
     '/home/vertigo/timeline.md': `# Experience & journey
 
 ## 2026
-- Security Engineer (CISO) at ClasseTech — incident response, infrastructure
-  and AI security.
+- CISO at ClasseTech Soluções em Sistemas — May 2026 to present.
 - Graduated ${education.completed}.
-- Investigated a production VoIP server intrusion with forensics and reverse
-  engineering.
-- Authored a ${proof[1].value}-rule security baseline for multi-branch
-  infrastructure (public summary sanitized).
-- Built and operated ${proof[0].value} AI assistants in production.
-- Pentest scope: 28 domains and 9 servers (client data withheld).
+- Built and operated 12 department AI assistants in production; found and
+  fixed one claiming full legal support it did not have, now interpretation
+  support only with out-of-scope escalation to a human.
+- Flagship asset and security platform: 37 screens, 138 rules, Laravel/PHP
+  and React, PostgreSQL, MFA TOTP, endpoint agent for inventory and remote
+  commands (sanitized).
+- Incident work: VoIP compromise forensics, legacy system compromise
+  analysis, repeated pentest cycles across company web systems.
+- Daily security reporting to directors; threat-intel watch for PHP, Laravel,
+  Node, PostgreSQL and vendors.
 - Rebuilt this portfolio as a static-first site with an interactive terminal.
 - Projects: Grimoire — e-book reader in Rust; BTRP — Rust CLI experiment.
 
 ## 2025
+- Infrastructure and AI Analyst at ClasseTech Soluções em Sistemas —
+  Aug 2025 to May 2026.
 - LLM-Playground — prompt injection playground against LLMs.
 - SiteXSS — hands-on XSS learning sandbox.
 - DarkSoulsBuddy — configurable Python desktop companion.
 - First version of this terminal portfolio.
 
 ## 2023
+- IT Support Intern at ClasseTech Soluções em Sistemas — Jun 2023 to Jul 2025.
 - DS3DamageReduction — Python damage-reduction calculator for Dark Souls 3.
 `,
 
     '/home/vertigo/relocation.md': `# Europe / Relocation
 
-- Relocation:        ${relocation.status}
+Henrique Carvalho, Vertigo
+Brasília, Brazil, America/Sao_Paulo.
+
+Open to relocation to Europe for a sponsored Security Engineer, AppSec
+Engineer, or Detection and Automation Engineer role.
+
+- Relocation:         ${relocation.status}
 - Work authorization: ${relocation.workAuthorization}
+- Target roles:       ${relocation.targetRoles.join(', ')}
 - Current location:   ${relocation.currentLocation}
-- Timezone:           ${relocation.timezone}
+- Timezone:           ${relocation.timezone} (until relocation)
 - English:            Working proficiency
 - German:             Beginner
 - Portuguese:         Native
-- Availability:       ${relocation.availability}
+- Availability:       Open to relocation to Europe, sponsorship needed, remote interviews available
 
-Open to security engineering roles across Europe. Visa sponsorship needed.
+Remote interviews available.
 `,
 
     '/home/vertigo/resume.md': resumeText,
@@ -551,7 +543,7 @@ Types:
 
 Defenses:
 - Escape output according to context (HTML, attribute, URL, JS)
-- Sanitize rich HTML with a allow-list library
+- Sanitize rich HTML with an allow-list library
 - Content Security Policy (CSP)
 - HttpOnly and SameSite cookies
 

@@ -269,8 +269,8 @@
     appendOutput(banner, 'banner');
     appendOutput(
       `Welcome to vertigo.sh — an interactive terminal portfolio.\n` +
-      `\x1b[1m${u.name} (${u.alias})\x1b[0m · ${u.role}${u.company ? ' at ' + u.company : ''} · ${u.tagline}\n\n` +
-      `Start with \x1b[36mresume\x1b[0m, \x1b[36mabout\x1b[0m, \x1b[36mprojects\x1b[0m, \x1b[36mrelocation\x1b[0m or \x1b[36mshop\x1b[0m.\n` +
+      `\x1b[1m${u.headline || `${u.name} (${u.alias}) · ${u.role} · ${u.tagline}`}\x1b[0m\n\n` +
+      `Start with \x1b[36mresume\x1b[0m, \x1b[36mabout\x1b[0m, \x1b[36mprojects\x1b[0m, \x1b[36mrelocation\x1b[0m or \x1b[36mcontact\x1b[0m.\n` +
       `\x1b[36mhelp\x1b[0m lists every command · \x1b[36mtree ~\x1b[0m explores files · Tab completes · ↑/↓ history · files persist in your browser.`,
       'welcome'
     );
@@ -381,15 +381,12 @@
 
   function hydrateStaticPage() {
     const u = PORTFOLIO.user;
-    const shop = PORTFOLIO.shop || {};
     const links = {
       linkedin: u.linkedin,
       github: u.github,
       site: u.site,
       cv: u.cv,
       resume: u.cv,
-      shop: shop.url,
-      gumroad: shop.url,
       email: u.email ? 'mailto:' + u.email : ''
     };
     document.querySelectorAll('[data-link]').forEach((el) => {

@@ -979,7 +979,9 @@
     const u = ctx.profile.user;
     const first = (args[0] || '').toLowerCase();
     if (first === '--pdf' || first === '-p' || first === 'pdf' || first === 'download') {
-      if (!u.cv) return fail('resume: no PDF URL configured in js/data.js');
+      if (!u.cv) {
+        return fail(`resume: CV PDF is not exported yet (TODO add PDF link once exported).\nEmail ${u.email} for a copy.`);
+      }
       if (ctx.open) ctx.open(u.cv);
       return ok(`Opening CV PDF ...\n${u.cv}`);
     }
@@ -994,40 +996,6 @@
     if (doc.code) return doc;
     const now = saoPauloClock();
     return ok(doc.out + (now ? `\n\nCurrent time in São Paulo: ${bold(now)} (UTC−3)` : ''));
-  }
-
-  function cmdShop(args, ctx) {
-    const s = ctx.profile.shop || {};
-    if (args[0] && /^(buy|--buy)$/i.test(args[0])) return cmdBuy([], ctx);
-    const lines = [boldCyan(`${s.name || 'Shop'}${s.priceLabel ? ' — ' + s.priceLabel : ''}`), ''];
-    if (s.summary) lines.push(s.summary);
-    if (s.includes && s.includes.length) {
-      lines.push('');
-      lines.push(boldYellow('Includes'));
-      s.includes.forEach((item) => lines.push(gray('• ') + item));
-    }
-    if (s.url) {
-      lines.push('');
-      lines.push(`${bold('Buy')}: ${cyan(s.url)}`);
-      lines.push(gray('Open in browser: open shop  (or run: buy)'));
-    } else {
-      lines.push('');
-      lines.push(gray('Checkout link coming soon — email ' + ctx.profile.user.email));
-    }
-    if (s.note) {
-      lines.push('');
-      lines.push(gray('# ' + s.note));
-    }
-    return ok(lines.join('\n'));
-  }
-
-  function cmdBuy(args, ctx) {
-    const s = ctx.profile.shop || {};
-    if (!s.url) {
-      return fail(`buy: checkout link is not configured yet. Email ${ctx.profile.user.email} to get notified.`);
-    }
-    if (ctx.open) ctx.open(s.url);
-    return ok(`Opening ${s.name}${s.priceLabel ? ' (' + s.priceLabel + ')' : ''} on Gumroad ...\n${s.url}`);
   }
 
   function cmdProjects(args, ctx) {
@@ -1108,8 +1076,8 @@
     lines.push('  Tab completes commands and paths · Up/Down history · Ctrl+L clear · Ctrl+C cancel');
     lines.push('  Pipes work: ' + cyan('cat projects/*.md | grep -i rust'));
     lines.push('  Manuals:    ' + cyan('man <command>') + ' (also stored in /bin/<command>)');
-    lines.push('  Start here: ' + cyan('about') + ' · ' + cyan('resume') + ' · ' + cyan('projects') + ' · ' + cyan('relocation') + ' · ' + cyan('shop'));
-    lines.push('  For recruiters: ' + cyan('resume --pdf') + ' opens the CV PDF · ' + cyan('open linkedin'));
+    lines.push('  Start here: ' + cyan('about') + ' · ' + cyan('resume') + ' · ' + cyan('projects') + ' · ' + cyan('relocation') + ' · ' + cyan('contact'));
+    lines.push('  For recruiters: ' + cyan('resume') + ' · ' + cyan('contact') + ' · ' + cyan('open email'));
     return ok(lines.join('\n'));
   }
 
@@ -1399,7 +1367,7 @@
       boldCyan(`${u.username}@${u.hostname}`),
       gray('-------------------'),
       `${boldCyan('Name')}: ${u.name} (${u.alias})`,
-      `${boldCyan('Role')}: ${u.role}`,
+      `${boldCyan('Role')}: ${u.role}${u.companyRole ? ' · ' + u.companyRole : ''}`,
       ...(u.company ? [`${boldCyan('Company')}: ${u.company}`] : []),
       `${boldCyan('Focus')}: ${u.tagline}`,
       ...(u.location ? [`${boldCyan('Location')}: ${u.location} · ${u.relocationStatus || 'open to relocation'}`] : []),
@@ -1558,7 +1526,6 @@
 
   function cmdOpen(args, ctx) {
     const u = ctx.profile.user;
-    const shop = ctx.profile.shop || {};
     const map = {
       github: u.github,
       site: u.site,
@@ -1566,18 +1533,14 @@
       portfolio: u.site,
       linkedin: u.linkedin,
       resume: u.cv,
-      cv: u.cv,
-      shop: shop.url,
-      gumroad: shop.url,
-      kit: shop.url,
-      buy: shop.url
+      cv: u.cv
     };
     const known = Object.keys(map).join('|');
     if (!args.length) return fail(`open: usage: open <${known}|URL>`);
     const name = args[0].toLowerCase();
     const isKnown = Object.prototype.hasOwnProperty.call(map, name);
     const target = isKnown ? map[name] : args[0];
-    if (isKnown && !target) return fail(`open: '${name}' is not configured yet in js/data.js`);
+    if (isKnown && !target) return fail(`open: '${name}' is not available yet (TODO supply exact link in js/data.js)`);
     if (!/^(https?:\/\/|mailto:)/i.test(target)) {
       return fail(`open: unsupported target '${args[0]}' (try ${known})`);
     }
@@ -1587,17 +1550,13 @@
 
   function cmdCurl(args, ctx) {
     const u = ctx.profile.user;
-    const shop = ctx.profile.shop || {};
     const targets = {
       github: u.github,
       site: u.site,
       email: u.email,
       profile: u.site,
       linkedin: u.linkedin,
-      resume: u.cv,
-      shop: shop.url,
-      gumroad: shop.url,
-      kit: shop.url
+      resume: u.cv
     };
     if (!args.length) return fail('curl: try to see a URL\ntry: curl github');
     let key = args[args.length - 1].toLowerCase();
@@ -1615,15 +1574,14 @@
       '< content-type: text/plain; charset=utf-8',
       '',
       `name: ${u.name} (${u.alias})`,
-      `role: ${u.role}${u.company ? ' at ' + u.company : ''}`,
+      `role: ${u.role}${u.companyRole ? ' · ' + u.companyRole : ''}${u.company ? ' at ' + u.company : ''}`,
       `focus: ${u.tagline}`,
       `location: ${u.location} (${u.relocationStatus || 'open to relocation'})`,
       `github: ${u.github}`,
       ...(u.linkedin ? [`linkedin: ${u.linkedin}`] : []),
       `site: ${u.site}`,
       `email: ${u.email}`,
-      ...(u.cv ? [`resume: ${u.cv}`] : []),
-      ...(shop.url ? [`shop: ${shop.name} ${shop.priceLabel} — ${shop.url}`] : [])
+      ...(u.cv ? [`resume: ${u.cv}`] : [])
     ];
     return ok(lines.join('\n'));
   }
@@ -1890,7 +1848,7 @@
     {
       name: 'contact', category: 'personal', summary: 'How to reach me',
       usage: 'contact',
-      description: 'Prints ~/contact.md with my email, LinkedIn, GitHub, site,\nCV and shop links.',
+      description: 'Prints ~/contact.md with email, GitHub, LinkedIn/CV TODO status,\nlocation and availability.',
       examples: ['contact'],
       run: cmdContact
     },
@@ -1902,32 +1860,18 @@
       run: cmdTimeline
     },
     {
-      name: 'resume', category: 'personal', summary: 'Print my CV or open the PDF',
+      name: 'resume', category: 'personal', summary: 'Print my CV summary',
       usage: 'resume [--pdf]',
-      description: 'Prints ~/resume.md — a concise CV. With --pdf, opens the\nformatted PDF CV in a new tab.',
+      description: 'Prints ~/resume.md — the CV summary. With --pdf, opens the\nexported PDF once the CV link is supplied (currently TODO).',
       examples: ['resume', 'resume --pdf'],
       run: cmdResume
     },
     {
       name: 'relocation', category: 'personal', summary: 'Europe relocation, languages and timezone',
       usage: 'relocation',
-      description: 'Prints ~/relocation.md — relocation status, sponsorship,\nlanguages and current São Paulo time.',
+      description: 'Prints ~/relocation.md — relocation status, target roles,\nsponsorship, languages and current São Paulo time.',
       examples: ['relocation'],
       run: cmdRelocation
-    },
-    {
-      name: 'shop', category: 'personal', summary: 'Security Starter Kit — info and price',
-      usage: 'shop [buy]',
-      description: 'Shows the Security Starter Kit ($49), what it includes and\nhow to buy it on Gumroad. Use shop buy or buy to open checkout.',
-      examples: ['shop', 'shop buy'],
-      run: cmdShop
-    },
-    {
-      name: 'buy', category: 'personal', summary: 'Open the shop checkout',
-      usage: 'buy',
-      description: 'Opens the Security Starter Kit checkout page in a new tab.',
-      examples: ['buy'],
-      run: cmdBuy
     },
     {
       name: 'help', category: 'system', summary: 'List available commands',
@@ -2106,16 +2050,16 @@
     },
     {
       name: 'open', category: 'fun', summary: 'Open a link from my profile',
-      usage: 'open <github|linkedin|email|resume|cv|site|shop|gumroad|URL>',
-      description: 'Open a link in a new browser tab: GitHub, LinkedIn, email,\nCV PDF, site, shop/gumroad or any http(s) URL.',
-      examples: ['open github', 'open linkedin', 'open resume', 'open shop', 'open email'],
+      usage: 'open <github|linkedin|email|resume|cv|site|URL>',
+      description: 'Open a link in a new browser tab: GitHub, email, site or any\nhttp(s) URL. LinkedIn and CV open once their links are supplied (TODO).',
+      examples: ['open github', 'open email', 'open linkedin', 'open resume'],
       run: cmdOpen
     },
     {
       name: 'curl', category: 'fun', summary: 'Simulated HTTP request to my profile',
-      usage: 'curl <github|site|email|linkedin|resume|shop>',
+      usage: 'curl <github|site|email|linkedin|resume>',
       description: 'Simulates fetching my profile endpoints (no real network\nrequests — it prints my details).',
-      examples: ['curl github', 'curl linkedin', 'curl shop'],
+      examples: ['curl github', 'curl email'],
       run: cmdCurl
     },
     {

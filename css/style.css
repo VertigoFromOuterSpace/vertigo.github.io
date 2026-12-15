@@ -692,6 +692,29 @@ h1 {
   color: #bcc6d1;
 }
 
+.education-card p + p {
+  margin-top: 7px;
+}
+
+.role-history {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.role-history .education-card {
+  margin-top: 0;
+}
+
+.role-history .education-card h3 {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
 /* --------------------------------------------------------------------------
    Projects
    -------------------------------------------------------------------------- */
@@ -984,6 +1007,30 @@ h1 {
   transform: translateY(-1px);
   border-color: var(--cyan);
   background: #101118;
+}
+
+.contact-card.is-placeholder {
+  border-style: dashed;
+  cursor: default;
+}
+
+.contact-card.is-placeholder:hover {
+  transform: none;
+  border-color: var(--border);
+  background: var(--bg-card);
+}
+
+.hero-note {
+  margin: -4px 0 18px;
+  max-width: 62ch;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hero-note code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--red-soft);
 }
 
 .contact-label {
@@ -1452,4 +1499,8 @@ h1 {
     transition: none !important;
     animation: none !important;
   }
+}
+
+@media (max-width: 760px) {
+  .role-history { grid-template-columns: 1fr; }
 }

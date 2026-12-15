@@ -1,245 +1,77 @@
-# Vertigo — Security Engineer Portfolio
+# Henrique Carvalho (Vertigo) — Portfolio
 
-A static-first portfolio for **Henrique Carvalho (Vertigo)** — Security Engineer at **ClasseTech** working across incident response, infrastructure and AI security.
+**Security Engineer, Incident Response and AI Security · CISO at ClasseTech, Brasília · Penetration testing, web and AI/LLM application security**
 
-The page reads like a normal, fast portfolio for recruiters, ATS parsers, search engines and mobile visitors. Below the fold, the same content comes alive as a small Linux-like terminal: a persistent virtual filesystem, pipes, redirections, globbing, variables, aliases, history, tab completion and 71 commands. Hardware/system commands carry small personal notes so the terminal feels lived-in rather than generic.
+Live: https://vertigofromouterspace.github.io/vertigo.github.io/
 
-- **Live site:** https://vertigofromouterspace.github.io/vertigo.github.io/
-- **CV PDF:** https://vertigofromouterspace.github.io/vertigo.github.io/assets/Henrique-Carvalho-CV.pdf
+A static-first portfolio with a readable landing page for recruiters, ATS, search engines and mobile — plus an embedded Unix-like terminal as the interactive brand layer. The static page works without JavaScript; the terminal adds a virtual filesystem, pipes, redirection, tab completion, history and 69 commands.
 
-Everything is pure static HTML, CSS and JavaScript. No build step, no backend, no tracking.
+## Current status & TODO blockers
 
----
+These items are deliberately left unguessed. Nothing is invented or advertised before it exists:
 
-## Quick start
+- **LinkedIn exact URL — TODO.** `user.linkedin` is empty in `js/data.js`; `contact` and `resume.md` show `TODO exact URL`; the static Contact section shows a non-clickable placeholder. When the real URL is supplied, add it to `js/data.js`, the static contact card and the JSON-LD `sameAs` list.
+- **CV PDF export — TODO.** `user.cv` is empty in `js/data.js`; there is no fabricated PDF in this repo. The static page offers "Email for CV" and `resume` prints the full CV summary; `resume --pdf` explains that the PDF link is pending. Add the exported PDF under `assets/` (suggested filename `Henrique-Carvalho-CV.pdf`), set `user.cv`, then link it from the page/contact section.
+- **Gumroad / shop — not advertised until published.** Planned product: **LLM Agent Security Audit Kit**, planned URL `https://henricarvalho.gumroad.com/l/ypxmdz`. As of 2026-12-15 the draft is unpublished and `can_publish` is false; payment method and publish approval are still blockers. Do **not** add a buy link, price, `shop`/`buy` commands or a static Shop section until publish is live; then add the product name and price together with the live link.
+- **GitHub profile bio — manual update.** Short version: `Security Engineer | Incident Response, Infrastructure and AI Security | LLM Security | Open to relocation to Europe`. Also point the GitHub profile website at the live site once LinkedIn/CV are ready.
 
-Open `index.html` directly, or serve the folder locally:
+## Current facts on the site
 
-```bash
-python3 -m http.server 8000
-# then visit http://localhost:8000
-```
+- CISO at ClasseTech Soluções em Sistemas, Brasília, Brazil — May 2026 to present.
+- Before that: Infrastructure and AI Analyst (Aug 2025 — May 2026), IT Support Intern (Jun 2023 — Jul 2025).
+- Graduated August 2026. No degree title, institution or proctored certification is claimed.
+- Sanitized proof: 12 department AI assistants in production; fixed an assistant claiming full legal support it did not have (now interpretation support only, out-of-scope escalation to a human); flagship asset and security platform with 37 screens and a 138-rule standard (Laravel/PHP + React, PostgreSQL, MFA TOTP, endpoint agent for inventory and remote commands); incident work covering VoIP compromise forensics, legacy system compromise analysis and repeated pentest cycles across company web systems (28 domains / 9 servers in one scope, no client data); daily security reporting and threat-intel watch for PHP, Laravel, Node, PostgreSQL and vendors.
+- Skills split honestly: built/operated with AI assistance (architecture and review mine): PHP 8.4/Laravel 13, Node/TypeScript, PostgreSQL, Docker, nginx, Tailscale, Cloudflare; unaided coding practice in progress: Python, security automation, log parsing, APIs; security: incident response, forensics, vulnerability management, AppSec review, LLM prompt injection testing.
+- Certifications: Codecademy courses only so far — no proctored certification claimed. Next planned when funded: ISC2 CC or Security+, then employer-sponsored PEN-200 after landing in Europe. The Codecademy AWS course is not an AWS certification.
+- Europe: open to relocation to Europe (visa sponsorship required) for Security Engineer, AppSec Engineer, or Detection and Automation Engineer roles; English working, German beginner, Portuguese native; timezone `America/Sao_Paulo` until relocation; remote interviews available.
 
-### First things to try
+## Page & terminal features
 
-On the page: download the CV, read the proof points, check the Europe/relocation block, or jump to the terminal.
-
-In the terminal:
-
-```text
-help              # grouped command overview
-resume            # CV summary; resume --pdf opens the PDF
-about             # who I am
-projects          # project index; projects grimoire for one project
-cat skills.md     # or: skills
-cat timeline.md   # or: timeline
-relocation        # Europe, languages, timezone + live São Paulo time
-shop              # Security Starter Kit ($49); buy / open shop
-notes             # security research notes
-neofetch          # system info with personal fields
-contact           # links; open email / linkedin / resume / shop
-```
-
-Then try the shell itself:
-
-```bash
-cat projects/*.md | grep -i rust | wc -l
-echo "hello" > /tmp/greeting && cat /tmp/greeting
-grep -rn "injection" notes
-find ~ -name "*.md"
-ls -la && cd projects && cd -
-alias ll='ls -la'
-history
-stat projects/grimoire.md
-```
-
----
-
-## Page and terminal features
-
-### Static-first landing page
-
-- **Readable hero** with role, company, summary, CV download, email and LinkedIn.
-- **Quantified proof strip**: 12 AI assistants in production, 138-rule security baseline, 28 domains / 9 servers in pentest scope, production VoIP intrusion forensics.
-- **Experience, education and projects** mirroring the terminal files with no client data or secrets.
-- **Europe / relocation block**: open to relocation to Europe, visa sponsorship required, English working proficiency, German beginner, Portuguese native, `America/Sao_Paulo (UTC−3)` with a live São Paulo clock.
-- **Shop block** for the Security Starter Kit ($49, Gumroad) with instant checkout CTA.
-- **Recruiter/ATS/SEO friendly**: semantic headings, meta description, Open Graph/Twitter tags, canonical URL and JSON-LD `Person`.
-- **Accessible**: skip link, visible focus states, 44px touch targets, screen-reader label on the terminal, decorative ASCII banner hidden from assistive tech, reduced-motion support.
-- **Mobile-first reading**: readable static sections, comfortable typography, scrollable nav/chips and 16px terminal input (prevents iOS zoom).
-- **Embedded terminal below the fold**: typing commands never scrolls the page away from the content; the terminal even has its own scroll area and title bar.
-
-### Interactive terminal
-
-- **Persistent virtual filesystem (VFS)** — files and directories rooted at `/home/vertigo`, with `/etc`, `/tmp`, `/bin`, and dynamic `/proc` virtual files. Changes (`touch`, `mkdir`, `echo > file`, `rm`, ...) persist in `localStorage`; `reset` restores the original state.
-- **Real shell semantics** — pipelines `|`, sequencing `;`, conditionals `&&` / `||`, redirections `>`, `>>`, `<`, globbing `*` / `?`, quoting, environment variables (`$HOME`, `$USER`, `$?`), aliases, and persistent history. Quoted globs are treated literally.
-- **Tab completion** — commands, aliases, paths, and directories, with longest-common-prefix expansion and candidate listing.
-- **Keyboard-first UX** — `↑`/`↓` history, `Tab` completion, `Ctrl+L` clear screen, `Ctrl+C` cancel line, `Ctrl+U` clear input.
-- **Safe rendering** — all output is HTML-escaped before ANSI colors and safe linkification are applied.
-- **Man pages** — every command has a generated manual page (`man grep`, `ls --help`), because a terminal without `man` is just a text box.
-- **Consistent file timestamps** — base files use project/release dates from `js/data.js`, not the time of your visit; files you create use the current time.
-- **Single source of truth** — profile, proof, experience, relocation, shop, projects, notes, files and suggestions live in `js/data.js`. Terminal commands, virtual files and man pages are generated from it, and links/timestamps/clock on the static page hydrate from it at load time.
-
----
-
-## Commands (71)
-
-| Category | Commands |
-| --- | --- |
-| **files** | `ls`, `cd`, `pwd`, `tree`, `find`, `cat`, `echo`, `touch`, `mkdir`, `rmdir`, `rm`, `cp`, `mv`, `stat`, `file`, `du` |
-| **text** | `tac`, `head`, `tail`, `less`, `more`, `wc`, `grep`, `sort`, `uniq`, `cut`, `tr`, `rev`, `nl` |
-| **personal** | `about`, `skills`, `projects`, `notes`, `contact`, `timeline`, `resume`, `relocation`, `shop`, `buy` |
-| **system** | `help`, `man`, `which`, `alias`, `unalias`, `history`, `clear`, `reset`, `whoami`, `id`, `hostname`, `uname`, `date`, `uptime`, `cal`, `env`, `printenv`, `export`, `ps`, `df`, `free`, `lscpu`, `lsblk`, `sensors`, `exit` |
-| **fun** | `neofetch`, `open`, `curl`, `fortune`, `cowsay`, `sudo`, `ping` |
-
-Try `sudo hire-me`, `curl github`, `resume --pdf`, `open linkedin`, `buy`, or `shop`.
-
-Notable options supported:
-
-- `ls -l -a -h -R`
-- `find -name -iname -type -maxdepth`
-- `grep -i -n -v -r -R -c -l`
-- `head` / `tail` with `-n N` or `-N`
-- `wc -l -w -c`
-- `sort -r -n -u`
-- `uniq -c`
-- `cut -d D -f F`
-- `tr -d`
-- `mkdir -p`, `rm -r -f`, `cp -r`, `mv`, `tree -a -L`
-- `uname -a -s -n -r -m -o`
-
-Commands can be aliased (`alias g='grep -i'`), discovered with `help <command>`, and inspected with `man <command>`. Default aliases include `ll`, `la`, `cls`, and `cv` (for `resume`).
-
----
-
-## Virtual filesystem layout
-
-```text
-/home/vertigo/
-├── README.md
-├── about.md
-├── skills.md
-├── contact.md
-├── timeline.md
-├── resume.md
-├── relocation.md
-├── .bashrc
-├── .profile
-├── projects/
-│   ├── README.md
-│   ├── llm-playground.md
-│   ├── dark-souls-buddy.md
-│   ├── grimoire.md
-│   ├── btrp.md
-│   ├── sitexss.md
-│   ├── ds3-damage-reduction.md
-│   └── terminal-portfolio.md
-└── notes/
-    ├── README.md
-    ├── xss.md
-    └── prompt-injection.md
-
-/etc/{hostname,os-release,motd,passwd,shells}
-/tmp/README.txt
-/bin/<command>            # generated man page for every command
-/proc/{version,cpuinfo,meminfo}
-```
-
-Files under `/home/vertigo`, `/etc`, `/bin`, and `/proc` are generated from `js/data.js` (and browser environment info in `js/terminal.js`). Every project in `PORTFOLIO.projects` gets its own `projects/<slug>.md` file automatically, so there are no dangling project references. Base-file modification times come from `window.PORTFOLIO_FILE_MTIMES`; user-created files use the current time. User files are stored in `localStorage` under `vsh_fs_v1`; history in `vsh_history_v1`; custom aliases in `vsh_aliases_v1`.
-
----
+- **Static landing page** (`index.html`): semantic hero, proof metrics, profile, experience & resume mirror (including prior roles and certifications), all 7 projects with repo links, honest skills split, Europe/relocation block with live São Paulo clock, contact placeholders, and embedded terminal. Includes `Person` JSON-LD, Open Graph/Twitter meta, skip link, focus-visible styles, reduced-motion support and 44px touch targets on mobile.
+- **Terminal** (`#terminal`): banner, welcome line with the current identity, suggestion chips, tab completion, history, Ctrl+C/Ctrl+L/Ctrl+U, clickable links, safe ANSI rendering, persistent localStorage writes (`vsh_fs_v1`, `vsh_history_v1`, `vsh_aliases_v1`) and `reset` to restore the filesystem. Terminal output scrolls internally without jumping the static page.
+- **Virtual filesystem**: `README.md`, `about.md`, `skills.md`, `resume.md`, `relocation.md`, `timeline.md`, `contact.md`, `projects/*.md` (generated for all 7 projects — no dangling listings), `notes/*.md`, dotfiles, `/etc/*`, `/tmp`, `/bin/<command>` manuals and dynamic `/proc` files. `.plan` is not present.
+- **Real file timestamps**: base files use `window.PORTFOLIO_FILE_MTIMES` (project update dates; release date for docs) instead of stamping visit time. Files written in the terminal persist with their real write time.
+- **Command groups**: files & directories, text processing, personal (`about`, `skills`, `projects`, `notes`, `contact`, `timeline`, `resume`, `relocation`, `help`), system/hardware (`neofetch`, `lscpu`, `lsblk`, `sensors`, `free`, `df`, `ps`, `uptime`, `id`, etc. with personal notes) and fun (`fortune`, `cowsay`, `ping`, `sudo hire-me`, etc.). Run `help` in the terminal for the full list.
+- **No shop/buy command yet** — see Gumroad blocker above. `open linkedin` and `open resume` fail gracefully until links are configured.
 
 ## Project structure
 
-```text
-.
-├── index.html          # static-first landing page + embedded terminal shell
-├── assets/
-│   └── Henrique-Carvalho-CV.pdf   # ATS-friendly one-page CV
-├── css/
-│   └── style.css       # landing page + terminal styles, responsive and reduced-motion
-├── js/
-│   ├── data.js         # profile, proof, experience, relocation, shop, projects, files, quips
-│   ├── vfs.js          # virtual filesystem with persistent localStorage overlay
-│   ├── commands.js     # command registry and implementations (71 commands)
-│   ├── shell.js        # tokenizer, parser, pipes, redirection, expansion, history, completion
-│   └── terminal.js     # DOM wiring, prompt, ANSI renderer, keyboard shortcuts, hydration, boot
-└── README.md
+```
+index.html                  # Static-first landing page + embedded terminal container
+css/style.css               # Landing page + terminal styles, responsive/accessibility rules
+js/data.js                  # Single source of truth: profile, proof, experience, projects, virtual files, mtimes
+js/vfs.js                   # Virtual filesystem with persistent localStorage overlay and real base mtimes
+js/commands.js              # 69 terminal commands, ANSI rendering, man pages
+js/shell.js                 # Parser: quotes, pipes, &&/||/;, redirects, globs, variables, aliases, history, completion
+js/terminal.js              # Terminal UI, ANSI/link rendering, keyboard handling, static-page link/time hydration
+README.md                   # This file
 ```
 
-Scripts load in order: `data.js → vfs.js → commands.js → shell.js → terminal.js`.
+## Local preview
 
-### Architecture notes
+```bash
+cd repo
+python3 -m http.server 8000
+# open http://localhost:8000/
+```
 
-- `js/data.js` defines `window.PORTFOLIO`, builds `window.PORTFOLIO_FILES` (flat map of absolute path → content) and `window.PORTFOLIO_FILE_MTIMES`.
-- `js/vfs.js` exposes `window.VFS` — base files plus a persisted overlay supporting file creation, deletion tombstones, directories, copy, and move.
-- `js/commands.js` exposes `window.VTerm.commands`, `commandMap`, `formatManPage`, and ANSI helpers. Each command has metadata (`name`, `category`, `summary`, `usage`, `description`, `examples`) and a `run(args, ctx)` function.
-- `js/shell.js` exposes `window.VTerm.Shell`. It parses input into pipelines and chains, handles redirections and stdin, expands variables/globs, resolves aliases, persists history, and implements completion.
-- `js/terminal.js` wires the DOM, renders ANSI output safely, manages keyboard interaction, registers `/bin/*` man pages and dynamic `/proc/*` files, hydrates `[data-link]` hrefs and `[data-sp-time]` clocks on the static page from `PORTFOLIO`, and boots the terminal.
-
----
+No build step or dependencies. GitHub Pages serves the static files directly from `main`.
 
 ## Customizing
 
-### Profile and content in `js/data.js`
-
-- **Personal info / links** → `window.PORTFOLIO.user`
-- **Europe / relocation block** → `window.PORTFOLIO.relocation`
-- **Education** → `window.PORTFOLIO.education` (add `institution` if you want it shown)
-- **Proof metrics** → `window.PORTFOLIO.proof`
-- **Experience bullets** → `window.PORTFOLIO.experience`
-- **Shop / kit** → `window.PORTFOLIO.shop`
-- **ASCII banner** → `window.PORTFOLIO.banner`
-- **Suggestion chips** → `window.PORTFOLIO.suggestions`
-- **Fortunes** → `window.PORTFOLIO.fortunes`
-- **Interests shown in `neofetch` / `about.md`** → `window.PORTFOLIO.interests`
-- **Personal notes in system commands** (`free`, `df`, `ps`, `uptime`, `lscpu`, `lsblk`, `sensors`, `ping`, `sudo`, `neofetch`) → `window.PORTFOLIO.quips`
-- **Projects** → `window.PORTFOLIO.projects` (each entry automatically generates `projects/<slug>.md`, uses its `updated` date as mtime, and appears in `projects` / `tree / ls`)
-- **Virtual files** → the `files` object near the bottom (README, about, skills, contact, timeline, resume, relocation, dotfiles, notes, `/etc` files)
-
-### Static page `index.html`
-
-The static landing page is intentionally plain HTML so it works without JavaScript for ATS, search engines and mobile readers. When changing identity, proof numbers, experience, projects, relocation or shop text, update both `js/data.js` and the matching section in `index.html`. Link `href`s on the static page use `data-link="..."` and are refreshed from `js/data.js` at load time, with the static values as no-JS fallback.
-
-### CV PDF
-
-Replace `assets/Henrique-Carvalho-CV.pdf` whenever your CV changes (keep the filename so links continue to work). It is a single-column, text-extractable A4 PDF with the same facts as `resume.md`.
-
-### Commands
-
-To add a new command, define it in the `commands` array in `js/commands.js` with metadata and a `run(args, ctx)` implementation; tab completion, `help`, `man`, `/bin/<name>`, and completion pick it up automatically.
-
-### Placeholder URLs to confirm before sharing
-
-Two URLs are best-guess placeholders and marked `TODO` in `js/data.js`:
-
-- `user.linkedin` → `https://www.linkedin.com/in/henrique-lopes-carvalho/`
-- `shop.url` → `https://vertigofromouterspace.gumroad.com/l/security-kit`
-
-Update them in `js/data.js`, and update the matching fallback `href`s in `index.html` (and JSON-LD `sameAs`) so links stay correct even without JavaScript.
-
----
+- Edit `js/data.js` for profile fields (`user`), `relocation`, `education`, `certifications`, `skills`, `proof`, `experience`, `projects`, `suggestions`, `quips`, `interests`, `fortunes` and virtual files. Terminal commands, `resume.md`, project files, man pages and `/bin` entries regenerate from it.
+- `[data-link]` elements on the static page (email, GitHub; also LinkedIn/CV once configured) hydrate from `js/data.js` at load time. Keep the static HTML fallbacks and mirror copy in `index.html` in sync — the page must remain readable without JavaScript.
+- When adding a project in `js/data.js`, include `slug`, `updated` (ISO date for `PORTFOLIO_FILE_MTIMES`), `repo`, `summary`, `body`; its file `/home/vertigo/projects/<slug>.md` is generated automatically. Remove projects from the list if they do not exist — never leave a dead listing.
+- Do not add private vault, client, employer-internal or health/personal data to the site or virtual filesystem. Keep proof points sanitized.
+- Colors and layout tokens live at the top of `css/style.css`.
 
 ## Deployment
 
-This repository is a plain GitHub Pages project site. Publish by pushing the static files (`index.html`, `assets/`, `css/`, `js/`) to the `main` branch; GitHub Pages serves from the repository root.
-
 ```bash
+git status
 git add -A
-git commit -m "Add static-first landing page, CV, resume/shop commands and identity updates"
-git push origin main
+git commit -m "Update identity and fixes per 2026-12-15 fix pack"
+git push origin main   # SSH remote: git@github.com:VertigoFromOuterSpace/vertigo.github.io.git
 ```
 
-No build artifacts or dependencies are involved.
-
-### Manual steps outside this repository
-
-- Update the GitHub profile bio (it still read "Cybersecurity student..." when this was written) to **Security Engineer · Incident Response, Infrastructure & AI Security · ClasseTech**, and set the profile website to the live site and the LinkedIn URL.
-- Verify/replace the guessed LinkedIn and Gumroad URLs above before sharing the shop link broadly.
-- Add your degree institution to `education.institution` and the CV if you want it displayed; no institution or certifications were invented.
-
----
-
-## License / notes
-
-Personal portfolio project. All published content is client-side and public by design; files created in the terminal stay in the visitor's browser only. No client names, employer secrets, live credentials or private vault notes are included. To clear terminal state, run `reset` or clear the site's `localStorage`.
+GitHub Pages publishes `main` automatically. After pushing, verify the live page and terminal commands (`resume`, `contact`, `about`, `neofetch`, `ls -la`) in a browser.
