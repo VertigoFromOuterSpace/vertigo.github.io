@@ -1030,13 +1030,17 @@
         if (e.name === 'README.md') return;
         lines.push(`- ${e.name.replace(/\.md$/, '')}  ${gray('→ cat notes/' + e.name)}`);
       });
-      lines.push('\nTry ' + cyan('notes xss') + ' or ' + cyan('notes prompt-injection'));
+      lines.push('\nTry ' + cyan('notes xss') + ', ' + cyan('notes prompt-injection') + ' or ' + cyan('evidence'));
       return ok(lines.join('\n'));
     }
     const name = args[0].replace(/\.md$/, '');
     const path = resolve(ctx, `~/notes/${name}.md`);
     if (!ctx.vfs.isFile(path)) return fail(`notes: '${args[0]}' not found. Try 'notes' to list them.`);
     return printDoc(ctx, `~/notes/${name}.md`);
+  }
+
+  function cmdEvidence(args, ctx) {
+    return printDoc(ctx, '~/notes/flagship-evidence.md');
   }
 
   // -------------------------------------------------------------------------
@@ -1078,7 +1082,7 @@
     lines.push('  Manuals:    ' + cyan('man <command>') + ' (also stored in /bin/<command>)');
     lines.push('  Start here: ' + cyan('about') + ' · ' + cyan('resume') + ' · ' + cyan('projects') + ' · ' + cyan('relocation') + ' · ' + cyan('contact'));
     lines.push('  For recruiters: ' + cyan('resume') + ' · ' + cyan('resume --pdf') + ' · ' + cyan('contact') + ' · ' + cyan('open linkedin'));
-    lines.push('  Flagship evidence: ' + cyan('open evidence') + ' (sanitized case study)');
+    lines.push('  Flagship evidence: ' + cyan('evidence') + ' (sanitized case study · also notes/flagship-evidence.md)');
     return ok(lines.join('\n'));
   }
 
@@ -1534,9 +1538,7 @@
       portfolio: u.site,
       linkedin: u.linkedin,
       resume: u.cv,
-      cv: u.cv,
-      evidence: u.site + 'evidence.html',
-      flagship: u.site + 'evidence.html'
+      cv: u.cv
     };
     const known = Object.keys(map).join('|');
     if (!args.length) return fail(`open: usage: open <${known}|URL>`);
@@ -1559,8 +1561,7 @@
       email: u.email,
       profile: u.site,
       linkedin: u.linkedin,
-      resume: u.cv,
-      evidence: u.site + 'evidence.html'
+      resume: u.cv
     };
     if (!args.length) return fail('curl: try to see a URL\ntry: curl github');
     let key = args[args.length - 1].toLowerCase();
@@ -1585,8 +1586,7 @@
       ...(u.linkedin ? [`linkedin: ${u.linkedin}`] : []),
       `site: ${u.site}`,
       `email: ${u.email}`,
-      ...(u.cv ? [`resume: ${u.cv}`] : []),
-      `evidence: ${u.site}evidence.html`
+      ...(u.cv ? [`resume: ${u.cv}`] : [])
     ];
     return ok(lines.join('\n'));
   }
@@ -1847,13 +1847,20 @@
       name: 'notes', category: 'personal', summary: 'Read my short security notes',
       usage: 'notes [NAME]',
       description: 'Lists notes in ~/notes or prints one note by name.',
-      examples: ['notes', 'notes xss', 'notes prompt-injection'],
+      examples: ['notes', 'notes xss', 'notes prompt-injection', 'notes flagship-evidence'],
       run: cmdNotes
+    },
+    {
+      name: 'evidence', category: 'personal', summary: 'Sanitized flagship platform case study',
+      usage: 'evidence',
+      description: 'Prints ~/notes/flagship-evidence.md — a public-safe architecture and\ncontrol overview of the 37-screen / 138-rule asset and security platform.',
+      examples: ['evidence'],
+      run: cmdEvidence
     },
     {
       name: 'contact', category: 'personal', summary: 'How to reach me',
       usage: 'contact',
-      description: 'Prints ~/contact.md with email, GitHub, LinkedIn, CV PDF, flagship\nevidence link, location and availability.',
+      description: 'Prints ~/contact.md with email, GitHub, LinkedIn, CV PDF,\nlocation and availability.',
       examples: ['contact'],
       run: cmdContact
     },
@@ -2055,14 +2062,14 @@
     },
     {
       name: 'open', category: 'fun', summary: 'Open a link from my profile',
-      usage: 'open <github|linkedin|email|resume|cv|evidence|site|URL>',
-      description: 'Open a link in a new browser tab: GitHub, LinkedIn, email, CV PDF,\nsanitized flagship evidence, site or any http(s) URL.',
-      examples: ['open linkedin', 'open resume', 'open cv', 'open evidence'],
+      usage: 'open <github|linkedin|email|resume|cv|site|URL>',
+      description: 'Open a link in a new browser tab: GitHub, LinkedIn, email, CV PDF,\nsite or any http(s) URL.',
+      examples: ['open linkedin', 'open resume', 'open cv'],
       run: cmdOpen
     },
     {
       name: 'curl', category: 'fun', summary: 'Simulated HTTP request to my profile',
-      usage: 'curl <github|site|email|linkedin|resume|evidence>',
+      usage: 'curl <github|site|email|linkedin|resume>',
       description: 'Simulates fetching my profile endpoints (no real network\nrequests — it prints my details).',
       examples: ['curl github', 'curl linkedin', 'curl resume'],
       run: cmdCurl

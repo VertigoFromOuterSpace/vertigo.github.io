@@ -4,16 +4,16 @@
 
 Live: https://vertigofromouterspace.github.io/vertigo.github.io/
 
-A static-first portfolio with a readable landing page for recruiters, ATS, search engines and mobile — plus an embedded Unix-like terminal as the interactive brand layer. The static page works without JavaScript; the terminal adds a virtual filesystem, pipes, redirection, tab completion, history and 69 commands.
+A terminal-first portfolio: the full-screen Unix-like terminal is the only visible surface, with a hidden readable mirror of the same facts for search engines, ATS parsers and screen readers. The terminal provides a virtual filesystem, pipes, redirection, tab completion, history and 70 commands.
 
 ## Current status & remaining blockers
 
-- **LinkedIn — live.** `https://www.linkedin.com/in/henrique-lopes-carvalho/` is linked from the static page, JSON-LD `sameAs`, contact files and `open linkedin`.
-- **CV PDF — live.** `assets/Henrique-Carvalho-CV.pdf` is a one-page ATS-friendly PDF generated to match the current facts. It is linked from the hero/contact sections, `cat resume.md`, `open cv`, `open resume` and `resume --pdf`.
-- **Gumroad / shop — not advertised until published.** Planned product: **LLM Agent Security Audit Kit**, planned URL `https://henricarvalho.gumroad.com/l/ypxmdz`. Live check on 2026-12-15 returned HTTP 200 with price 49 USD in metadata, but the embedded product state says `"is_published": false`. Do **not** add a buy link, price, `shop`/`buy` commands or a Shop section until it is actually published; then add the live product link, price and commands.
-- **GitHub profile bio — still manual.** The portfolio repo and profile README repo (`VertigoFromOuterSpace/VertigoFromOuterSpace`) are updated to English Security Engineer identity (profile README commit `34cf775`). The GitHub profile bio was NOT updated: the available OAuth token lacks the `user` scope, and `PATCH /user` returned 404. Update it manually in GitHub → Edit profile to: `Security Engineer | Incident Response, Infrastructure and AI Security | LLM Security | Open to relocation to Europe`. Also point the profile website at the live site.
+- **LinkedIn — live.** `https://www.linkedin.com/in/henrique-lopes-carvalho/` is in the hidden mirror, JSON-LD `sameAs`, `~/contact.md`, `open linkedin` and `curl linkedin`.
+- **CV PDF — live.** `assets/Henrique-Carvalho-CV.pdf` is a one-page ATS-friendly PDF matching the current facts. Reachable via `resume`, `resume --pdf`, `open cv`, `open resume`, `~/resume.md` and the hidden mirror.
+- **Gumroad / shop — not advertised until published.** Planned product: **LLM Agent Security Audit Kit**, planned URL `https://henricarvalho.gumroad.com/l/ypxmdz`. Last live check on 2026-12-15 returned HTTP 200 with price 49 USD metadata, but the embedded state said `"is_published": false`. Do **not** add a buy link, price, `shop`/`buy` commands or shop copy until it is actually published; then add the live link, price and command.
+- **GitHub profile bio — manual step.** Profile README repo (`VertigoFromOuterSpace/VertigoFromOuterSpace`) is updated to the English Security Engineer identity (commit `34cf775`). The GitHub profile bio could not be updated via API because the available OAuth token lacks the `user` scope (`PATCH /user` returned 404). Update it manually in GitHub → Edit profile to: `Security Engineer | Incident Response, Infrastructure and AI Security | LLM Security | Open to relocation to Europe`. Also point the profile website at the live site.
 
-## Current facts on the site
+## Current facts in the terminal
 
 - CISO at ClasseTech Soluções em Sistemas, Brasília, Brazil — May 2026 to present.
 - Before that: Infrastructure and AI Analyst (Aug 2025 — May 2026), IT Support Intern (Jun 2023 — Jul 2025).
@@ -23,28 +23,30 @@ A static-first portfolio with a readable landing page for recruiters, ATS, searc
 - Certifications: Codecademy courses only so far — no proctored certification claimed. Next planned when funded: ISC2 CC or Security+, then employer-sponsored PEN-200 after landing in Europe. The Codecademy AWS course is not an AWS certification.
 - Europe: open to relocation to Europe (visa sponsorship required) for Security Engineer, AppSec Engineer, or Detection and Automation Engineer roles; English working, German beginner, Portuguese native; timezone `America/Sao_Paulo` until relocation; remote interviews available.
 
-## Page & terminal features
+## Design & features
 
-- **Static landing page** (`index.html`): semantic hero with CV, email and LinkedIn CTAs, proof metrics, profile, experience & resume mirror (including prior roles and certifications), all 7 projects with repo links, honest skills split, Europe/relocation block with live São Paulo clock, contact links, and embedded terminal. Includes `Person` JSON-LD (LinkedIn + GitHub `sameAs`), Open Graph/Twitter meta, skip link, focus-visible styles, reduced-motion support and 44px touch targets on mobile.
-- **Sanitized flagship evidence** (`evidence.html`): case-study page for the 37-screen / 138-rule asset and security platform — scope, sanitized architecture diagram, controls and ownership, and an explicit "deliberately withheld" list. No client data, rule text, credentials, endpoints, real screenshots or vulnerable details. Reachable via nav, proof/experience links, terminal `open evidence`, and `notes/flagship-evidence.md`.
-- **Terminal** (`#terminal`): banner, welcome line with the current identity, suggestion chips, tab completion, history, Ctrl+C/Ctrl+L/Ctrl+U, clickable links, safe ANSI rendering, persistent localStorage writes (`vsh_fs_v1`, `vsh_history_v1`, `vsh_aliases_v1`) and `reset` to restore the filesystem. Terminal output scrolls internally without jumping the static page.
-- **Virtual filesystem**: `README.md`, `about.md`, `skills.md`, `resume.md`, `relocation.md`, `timeline.md`, `contact.md`, `projects/*.md` (generated for all 7 projects — no dangling listings), `notes/*.md` (XSS, prompt injection, flagship evidence), dotfiles, `/etc/*`, `/tmp`, `/bin/<command>` manuals and dynamic `/proc` files. `.plan` is not present.
-- **Realistic file timestamps**: base files use `window.PORTFOLIO_FILE_MTIMES` with varied per-file dates (project update dates, doc edits, dotfiles, system files) instead of a single release date or visit time. Directory mtimes are derived from their newest child; files written in the terminal keep their real write time.
-- **Command groups**: files & directories, text processing, personal (`about`, `skills`, `projects`, `notes`, `contact`, `timeline`, `resume`, `relocation`, `help`), system/hardware (`neofetch`, `lscpu`, `lsblk`, `sensors`, `free`, `df`, `ps`, `uptime`, `id`, etc. with personal notes) and fun (`fortune`, `cowsay`, `ping`, `sudo hire-me`, etc.). Run `help` in the terminal for the full list.
-- **Actions**: `resume --pdf`, `open cv`, `open linkedin`, `open evidence`, `open github`, `open email` and `open site` work. There is intentionally no `shop`/`buy` command until the Gumroad product is published.
+- **Visible surface: terminal only** (`index.html`, ids `terminal`, `output`, `prompt`, `terminalInput`, `chips`). Full viewport (`100dvh`), internal output scroll, no page scroll. Banner is `aria-hidden`; input is labelled; links are safe and clickable.
+- **Touch-first suggestions at the bottom**: suggestion chips (`about`, `resume`, `projects`, `evidence`, `relocation`, `contact`, `skills`, `neofetch`, `help`) sit at the bottom of the terminal. On touch devices/mobile they are 44px tall, horizontally swipeable, and the input uses 16px text to avoid iOS zoom. Input auto-focuses only on fine-pointer devices.
+- **Hidden readable mirror** (`#static-content.sr-only`): semantically marked-up About, Experience, Evidence, Projects, Skills, Relocation and Contact content mirroring the terminal facts. Visually hidden with clip/1px positioning (not `display:none`), kept in the DOM and accessibility tree for SEO, ATS and screen readers; its links use `tabindex="-1"` so they do not pollute keyboard tab order. Meta description, Open Graph/Twitter tags, canonical, favicon and `Person` JSON-LD (GitHub + LinkedIn `sameAs`) are current. A fixed `<noscript>` fallback shows contact/CV links if JavaScript is disabled.
+- **No JavaScript visual static landing page**: the previous static-first landing page and separate evidence page were removed. The corrected facts live in commands, virtual files and the hidden mirror.
+- **Flagship evidence — sanitized** (`evidence` command / `notes/flagship-evidence.md`): scope (37 screens, 138 rules), stack, sanitized architecture, honest ownership split and explicit "deliberately withheld" list. No client data, rule text, credentials, endpoints, real screenshots or vulnerable details. Also mirrored in hidden static content.
+- **Terminal capabilities**: banner, welcome line with current identity, tab completion, history, Ctrl+C/Ctrl+L/Ctrl+U, clickable links, safe ANSI rendering, persistent localStorage writes (`vsh_fs_v1`, `vsh_history_v1`, `vsh_aliases_v1`) and `reset` to restore the filesystem.
+- **Virtual filesystem**: `README.md`, `about.md`, `skills.md`, `resume.md`, `relocation.md`, `timeline.md`, `contact.md`, `projects/*.md` (generated for all 7 projects — no dangling listings), `notes/*.md` (XSS, prompt injection, flagship evidence), dotfiles, `/etc/*`, `/tmp`, `/bin/<command>` manuals and dynamic `/proc` files. `.plan` is absent.
+- **Realistic file timestamps**: base files use `window.PORTFOLIO_FILE_MTIMES` with varied per-file dates instead of one release date or visit time. Directory mtimes derive from their newest child; terminal writes use real write time.
+- **Command groups**: files & directories, text processing, personal (`about`, `skills`, `projects`, `notes`, `evidence`, `contact`, `timeline`, `resume`, `relocation`), system/hardware (`neofetch`, `lscpu`, `lsblk`, `sensors`, `free`, `df`, `ps`, `uptime`, `id`, etc. with personal notes) and fun (`fortune`, `cowsay`, `ping`, `sudo hire-me`, `open`, `curl`, etc.). Run `help` for the full list.
+- **Actions**: `resume --pdf`, `open cv`, `open linkedin`, `open github`, `open email`, `open site`, `evidence`, `relocation`, `contact`. There is intentionally no `shop`/`buy` command until Gumroad is published.
 
 ## Project structure
 
 ```
-index.html                  # Static-first landing page + embedded terminal container
-evidence.html               # Sanitized flagship platform case study (no JS required)
+index.html                  # Full-screen terminal + hidden semantic mirror for SEO/ATS/screen readers
 assets/Henrique-Carvalho-CV.pdf  # One-page ATS-friendly CV export
-css/style.css               # Landing page, evidence page + terminal styles, responsive/accessibility rules
+css/style.css               # Terminal-only styles, touch targets, sr-only mirror, no-JS fallback
 js/data.js                  # Single source of truth: profile, proof, experience, projects, virtual files, mtimes
 js/vfs.js                   # Virtual filesystem with persistent localStorage overlay and varied base mtimes
-js/commands.js              # 69 terminal commands, ANSI rendering, man pages
+js/commands.js              # 70 terminal commands, ANSI rendering, man pages
 js/shell.js                 # Parser: quotes, pipes, &&/||/;, redirects, globs, variables, aliases, history, completion
-js/terminal.js              # Terminal UI, ANSI/link rendering, keyboard handling, static-page link/time hydration
+js/terminal.js              # Terminal UI, ANSI/link rendering, keyboard handling, hidden-mirror link hydration
 README.md                   # This file
 ```
 
@@ -60,20 +62,20 @@ No build step or dependencies. GitHub Pages serves the static files directly fro
 
 ## Customizing
 
-- Edit `js/data.js` for profile fields (`user`), `relocation`, `education`, `certifications`, `skills`, `proof`, `experience`, `projects`, `suggestions`, `quips`, `interests`, `fortunes` and virtual files. Terminal commands, `resume.md`, project files, man pages and `/bin` entries regenerate from it.
-- `[data-link]` elements on the static page (email, GitHub, LinkedIn, CV, site) hydrate from `js/data.js` at load time. Keep the static HTML fallbacks and mirror copy in `index.html` and `evidence.html` in sync — both pages must remain readable without JavaScript.
+- Edit `js/data.js` for profile fields (`user`), `relocation`, `education`, `certifications`, `skills`, `proof`, `experience`, `projects`, `suggestions`, `quips`, `interests`, `fortunes` and virtual files. Commands, `resume.md`, project files, man pages and `/bin` entries regenerate from it.
+- Keep the hidden mirror in `index.html` and the visible `resume.md` / `contact.md` facts in sync when profile facts or links change. Hidden links have `data-link` attributes and hydrate from `js/data.js` (email, GitHub, LinkedIn, CV), but the mirrored text fallbacks should stay accurate for non-JS crawlers.
 - When adding a project in `js/data.js`, include `slug`, `updated` (ISO date for `PORTFOLIO_FILE_MTIMES`), `repo`, `summary`, `body`; its file `/home/vertigo/projects/<slug>.md` is generated automatically. Remove projects from the list if they do not exist — never leave a dead listing.
 - CV PDF is rendered with WeasyPrint from a single-column A4 HTML template. Regenerate and commit `assets/Henrique-Carvalho-CV.pdf` whenever resume facts change, and keep it in sync with `resume.md`.
-- Do not add private vault, client, employer-internal or health/personal data to the site, evidence page or virtual filesystem. Keep all proof points sanitized.
-- Colors and layout tokens live at the top of `css/style.css`.
+- Do not add private vault, client, employer-internal or health/personal data to the site or virtual filesystem. Keep all proof points sanitized.
+- Colors and terminal tokens live at the top of `css/style.css`.
 
 ## Deployment
 
 ```bash
 git status
 git add -A
-git commit -m "Re-link CV/LinkedIn, vary timestamps, add sanitized evidence page"
+git commit -m "Revert to terminal-only visual with hidden SEO/ATS mirror"
 git push origin main   # SSH remote: git@github.com:VertigoFromOuterSpace/vertigo.github.io.git
 ```
 
-GitHub Pages publishes `main` automatically. After pushing, verify the live page, `evidence.html`, `assets/Henrique-Carvalho-CV.pdf` and terminal commands (`resume --pdf`, `open linkedin`, `open evidence`, `ls -la`, `stat notes/flagship-evidence.md`) in a browser.
+GitHub Pages publishes `main` automatically. After pushing, verify the live page, `assets/Henrique-Carvalho-CV.pdf` and terminal commands (`resume`, `resume --pdf`, `open linkedin`, `evidence`, `ls -la`, `stat notes/flagship-evidence.md`) in a browser.

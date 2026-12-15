@@ -127,7 +127,7 @@ window.PORTFOLIO = {
 ░▀▄▀░█▀▀░█▀▄░░█░░░█░░█░█░█░█░█▀▀░█░█░▀▀█
 ░░▀░░▀▀▀░▀░▀░░▀░░▀▀▀░▀▀▀░▀▀▀░▀░░░▀▀▀░▀▀▀`,
 
-  suggestions: ['about', 'resume', 'projects', 'relocation', 'contact', 'skills', 'neofetch', 'help'],
+  suggestions: ['about', 'resume', 'projects', 'evidence', 'relocation', 'contact', 'skills', 'neofetch', 'help'],
 
   // Public, non-sensitive personal details used for personality in system commands.
   interests: {
@@ -287,14 +287,15 @@ window.PORTFOLIO.projects = [
     updated: '2026-12-15',
     status: 'Active',
     repo: 'https://github.com/VertigoFromOuterSpace/vertigo.github.io',
-    summary: 'This static-first portfolio with a tiny Linux-like terminal inside.',
+    summary: 'Terminal-first portfolio with a hidden readable mirror for search and screen readers.',
     body: [
-      'The site you are using right now: a readable static portfolio with an interactive terminal running on GitHub Pages.',
+      'The site you are using right now: a terminal-first portfolio running on GitHub Pages.',
       '',
       'Highlights:',
       '- Virtual filesystem with tab completion, pipes, redirection and persistent writes',
       '- Unix-like commands and manual pages',
-      '- Static page mirrors the terminal for recruiters, ATS, SEO and mobile',
+      '- Hidden semantic mirror of the same facts for search engines, ATS parsers and screen readers',
+      '- Suggested command buttons at the bottom for touch devices',
       '- Profile data lives in a single file: js/data.js'
     ].join('\n')
   }
@@ -394,11 +395,13 @@ Codecademy courses only so far. No proctored cert claimed. Next planned when fun
 ${u.headline}
 
 This terminal is my portfolio: a small Linux-like machine you can explore.
-The readable version of everything here lives on the main page.
+A hidden semantic mirror of the same facts is included in the page for search
+engines, ATS parsers and screen readers.
 
 ## Start here
 
 - resume              CV summary (resume --pdf opens the PDF)
+- evidence            Sanitized flagship platform case study
 - cat about.md        Who I am
 - cat skills.md       What I work with — honest split
 - cat timeline.md     Roles and journey
@@ -432,7 +435,7 @@ Open to relocation to Europe for a sponsored Security Engineer, AppSec Engineer,
 - Flagship asset and security platform: 37 screens, 138 rules, Laravel/PHP and React, PostgreSQL, MFA TOTP, endpoint agent for inventory and remote commands (sanitized).
 - Incident work: VoIP compromise forensics, legacy system compromise analysis, repeated pentest cycles across company web systems.
 - Daily security reporting to directors; threat-intel watch for PHP, Laravel, Node, PostgreSQL and vendors.
-- Sanitized flagship case study: evidence.html (or open evidence in the terminal).
+- Sanitized flagship case study: type \`evidence\` (or \`cat notes/flagship-evidence.md\`).
 
 ## Beyond the keyboard
 
@@ -488,7 +491,7 @@ See \`ls projects/\` for public project files, or run \`resume\`.
 - GitHub: ${u.github}
 - LinkedIn: ${u.linkedin}
 - CV: ${u.cv} (or run: resume --pdf; summary: cat resume.md)
-- Flagship evidence (sanitized): ${u.site}evidence.html
+- Flagship evidence (sanitized): type evidence (or cat notes/flagship-evidence.md)
 - Location and availability: Brasília, Brazil, America/Sao_Paulo. Open to relocation to Europe, sponsorship needed, remote interviews available.
 `,
 
@@ -507,7 +510,7 @@ See \`ls projects/\` for public project files, or run \`resume\`.
   analysis, repeated pentest cycles across company web systems.
 - Daily security reporting to directors; threat-intel watch for PHP, Laravel,
   Node, PostgreSQL and vendors.
-- Rebuilt this portfolio as a static-first site with an interactive terminal.
+- Rebuilt this portfolio as a terminal-first site with a hidden semantic mirror for search engines, ATS parsers and screen readers.
 - Projects: Grimoire — e-book reader in Rust; BTRP — Rust CLI experiment.
 
 ## 2025
@@ -552,7 +555,7 @@ Short notes from things I am learning and building.
 
 - xss.md               Cross-site scripting fundamentals (related: SiteXSS)
 - prompt-injection.md  LLM prompt injection notes (related: LLM-Playground)
-- flagship-evidence.md Sanitized overview of the 37-screen / 138-rule platform
+- flagship-evidence.md Sanitized case study of the 37-screen / 138-rule platform (also: evidence)
 `,
 
     '/home/vertigo/notes/flagship-evidence.md': `# Flagship evidence — sanitized
@@ -565,14 +568,57 @@ Flagship asset and security platform (ClasseTech Soluções em Sistemas):
 - Endpoint agent for inventory and remote commands
 
 Built and operated with AI assistance; architecture and review mine.
+I do not present AI-generated implementation as unaided hand-coding.
 
-This is a public-safe summary. Source code, internal rule text, client/branch
-identifiers, credentials, live endpoints and product screenshots are withheld
-because the platform is internal employer work. A guided walkthrough or live
-demo can be requested by email under appropriate authorization/NDA.
+## Why no live demo or screenshot?
 
-Read the fuller static case study: ${u.site}evidence.html
-Or from the terminal: open evidence
+The platform is internal employer work with client and branch data.
+Publishing a real screenshot or repository would expose private systems.
+A sanitized walkthrough or live screen demo can be requested under
+appropriate authorization or NDA — email ${u.email}.
+
+## Scope
+
+- 37 screens: asset and security workflows covering inventory, endpoints and
+  security operations across a multi-branch operation.
+- 138 rules: security standard used as the baseline for infrastructure and
+  platform controls. Internal rule text is withheld from this public summary.
+- Stack: Laravel/PHP backend with React frontend, PostgreSQL, Docker, nginx,
+  Tailscale and Cloudflare.
+
+## Sanitized architecture overview
+
+React frontend (37 screens: asset and security workflows)
+  -> Laravel/PHP backend (API and application logic, Node/TypeScript services,
+     role-scoped actions)
+     -> PostgreSQL (assets, inventory, audit)
+     -> MFA TOTP (authentication control)
+     -> 138-rule standard (security baseline, sanitized)
+Endpoint agent (inventory + remote commands) -> reports to backend.
+
+Only approved public-safe stack and control facts are shown; internal
+topology, rule contents and identifiers are omitted.
+
+## Deliberately withheld
+
+- Internal text of the 138 rules
+- Client, branch and vendor identifiers
+- Live credentials, tokens and endpoints
+- Real product screenshots and source code
+- Vulnerability details that could expose production systems
+
+## Broader remit
+
+Beyond the flagship platform: 12 department AI assistants in production,
+VoIP compromise forensics and legacy system compromise analysis, repeated
+pentest cycles across company web systems, vulnerability management, AppSec
+review and LLM prompt-injection testing.
+
+Open to relocation to Europe for a sponsored Security Engineer, AppSec
+Engineer, or Detection and Automation Engineer role.
+
+Contact: ${u.email}
+CV PDF: ${u.cv} (or run: resume --pdf)
 `,
 
     '/home/vertigo/notes/xss.md': `# XSS — cross-site scripting

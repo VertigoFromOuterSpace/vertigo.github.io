@@ -129,7 +129,6 @@
   }
 
   function scrollToBottom() {
-    // Only scroll the terminal output box — never jump the static page.
     outputEl.scrollTop = outputEl.scrollHeight;
   }
 
@@ -270,7 +269,7 @@
     appendOutput(
       `Welcome to vertigo.sh — an interactive terminal portfolio.\n` +
       `\x1b[1m${u.headline || `${u.name} (${u.alias}) · ${u.role} · ${u.tagline}`}\x1b[0m\n\n` +
-      `Start with \x1b[36mresume\x1b[0m, \x1b[36mabout\x1b[0m, \x1b[36mprojects\x1b[0m, \x1b[36mrelocation\x1b[0m or \x1b[36mcontact\x1b[0m.\n` +
+      `Start with \x1b[36mresume\x1b[0m, \x1b[36mabout\x1b[0m, \x1b[36mprojects\x1b[0m, \x1b[36mrelocation\x1b[0m, \x1b[36mcontact\x1b[0m or \x1b[36mevidence\x1b[0m.\n` +
       `\x1b[36mhelp\x1b[0m lists every command · \x1b[36mtree ~\x1b[0m explores files · Tab completes · ↑/↓ history · files persist in your browser.`,
       'welcome'
     );
@@ -376,7 +375,7 @@
   });
 
   // -------------------------------------------------------------------------
-  // Static page hydration (links + São Paulo clock)
+  // Hidden mirror hydration (links from data.js)
   // -------------------------------------------------------------------------
 
   function hydrateStaticPage() {
@@ -429,8 +428,5 @@
     if (!finePointer()) return;
     try { inputEl.focus({ preventScroll: true }); } catch (err) { inputEl.focus(); }
   };
-  if (window.location && window.location.hash === '#terminal') focusTerminal();
-  window.addEventListener('hashchange', () => {
-    if (window.location.hash === '#terminal') focusTerminal();
-  });
+  if (finePointer()) focusTerminal();
 })();
